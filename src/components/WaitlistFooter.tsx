@@ -3,7 +3,7 @@ import { footerClasses } from '../styles/classNames';
 
 interface WaitlistFooterProps {
   onNavigateLegal: (page: 'privacy' | 'terms') => void;
-  onOpenPage: (page: 'about' | 'products') => void;
+  onOpenPage: (page: 'about' | 'products' | 'contact') => void;
 }
 
 export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal, onOpenPage }) => {
@@ -324,7 +324,16 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>CONNECT</span>
-            <a href="mailto:hi@aaruchudar.com" style={{ color: 'inherit', textDecoration: 'none' }}>Contact Us</a>
+            <a
+              href="/contact"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenPage('contact');
+              }}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              Contact Us
+            </a>
             <a href="#partner" style={{ color: 'inherit', textDecoration: 'none' }}>Partner With Us</a>
             <a href="https://www.linkedin.com/company/aaruchudar" style={{ color: 'inherit', textDecoration: 'none' }}>LinkedIn</a>
             <a href="https://www.instagram.com/aaruchudar" style={{ color: 'inherit', textDecoration: 'none' }}>Instagram</a>

@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface HomePageProps {
   onNavigateLegal: (page: 'privacy' | 'terms') => void;
-  onOpenPage: (page: 'about' | 'products') => void;
+  onOpenPage: (page: 'about' | 'products' | 'contact') => void;
   onTheme: (theme: SideNavTheme) => void;
 }
 

@@ -2,17 +2,30 @@ import React, { useEffect, useState } from 'react';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
 import { InfoPage } from './pages/InfoPage';
+import { AboutPage } from './pages/AboutPage';
+import { WhyPage } from './pages/WhyPage';
+import { EcosystemPage } from './pages/EcosystemPage';
+import { PerspectivesPage } from './pages/PerspectivesPage';
+import { CommunityPage } from './pages/CommunityPage';
+import { CareersPage } from './pages/CareersPage';
+import { MeetPage } from './pages/MeetPage';
+import { ContactPage } from './pages/ContactPage';
 import { SideNav, type SideNavId, type SideNavTheme } from './components/SideNav';
 
-type Page = 'home' | 'privacy' | 'terms' | 'about' | 'products' | 'blogs' | 'careers' | 'contact';
+type Page = 'home' | 'privacy' | 'terms' | 'about' | 'why' | 'ecosystem' | 'perspectives' | 'community' | 'products' | 'blogs' | 'careers' | 'meet' | 'contact';
 
 const pageFromPath = (path: string): Page => {
   if (path === '/privacy') return 'privacy';
   if (path === '/terms') return 'terms';
   if (path === '/about') return 'about';
+  if (path === '/why') return 'why';
+  if (path === '/ecosystem') return 'ecosystem';
+  if (path === '/perspectives') return 'perspectives';
+  if (path === '/community') return 'community';
   if (path === '/products') return 'products';
   if (path === '/blogs') return 'blogs';
   if (path === '/careers') return 'careers';
+  if (path === '/meet') return 'meet';
   if (path === '/contact') return 'contact';
   return 'home';
 };
@@ -21,27 +34,29 @@ const pathFor = (page: Page) => (page === 'home' ? '/' : `/${page}`);
 
 const HOME_SECTIONS: Partial<Record<SideNavId, string>> = {
   home: '#top',
-  why: '#why',
-  ecosystem: '#products',
-  community: '#waitlist-section',
 };
 
 const PAGE_FOR: Partial<Record<SideNavId, Page>> = {
   about: 'about',
-  perspectives: 'blogs',
+  why: 'why',
+  ecosystem: 'ecosystem',
+  perspectives: 'perspectives',
+  community: 'community',
   careers: 'careers',
-  meet: 'contact',
+  meet: 'meet',
+  contact: 'contact',
 };
 
-const activeNav = (page: Page, hash: string): SideNavId | null => {
+const activeNav = (page: Page, _hash: string): SideNavId | null => {
   if (page === 'about') return 'about';
-  if (page === 'blogs') return 'perspectives';
+  if (page === 'why') return 'why';
+  if (page === 'ecosystem') return 'ecosystem';
+  if (page === 'perspectives') return 'perspectives';
+  if (page === 'community') return 'community';
   if (page === 'careers') return 'careers';
-  if (page === 'contact') return 'meet';
+  if (page === 'meet') return 'meet';
+  if (page === 'contact') return 'contact';
   if (page !== 'home') return null;
-  if (hash === '#why') return 'why';
-  if (hash === '#products') return 'ecosystem';
-  if (hash === '#waitlist-section') return 'community';
   return 'home';
 };
 
@@ -97,12 +112,25 @@ export const App: React.FC = () => {
   let page: React.ReactNode;
   if (currentPage === 'privacy' || currentPage === 'terms') {
     page = <LegalPage page={currentPage} onBack={() => navigateTo('home')} />;
+  } else if (currentPage === 'about') {
+    page = <AboutPage />;
+  } else if (currentPage === 'why') {
+    page = <WhyPage />;
+  } else if (currentPage === 'ecosystem') {
+    page = <EcosystemPage />;
+  } else if (currentPage === 'perspectives') {
+    page = <PerspectivesPage />;
+  } else if (currentPage === 'community') {
+    page = <CommunityPage />;
+  } else if (currentPage === 'careers') {
+    page = <CareersPage />;
+  } else if (currentPage === 'meet') {
+    page = <MeetPage />;
+  } else if (currentPage === 'contact') {
+    page = <ContactPage />;
   } else if (
-    currentPage === 'about' ||
     currentPage === 'products' ||
-    currentPage === 'blogs' ||
-    currentPage === 'careers' ||
-    currentPage === 'contact'
+    currentPage === 'blogs'
   ) {
     page = <InfoPage page={currentPage} onHome={() => navigateTo('home')} />;
   } else {

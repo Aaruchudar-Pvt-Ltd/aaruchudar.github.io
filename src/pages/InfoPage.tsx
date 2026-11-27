@@ -6,37 +6,11 @@ interface InfoBlock {
 }
 
 interface InfoPageProps {
-  page: 'about' | 'products' | 'blogs' | 'careers' | 'contact';
+  page: 'products' | 'blogs';
   onHome: () => void;
 }
 
 const PAGES: Record<InfoPageProps['page'], { title: string; lede: string; blocks: InfoBlock[] }> = {
-  about: {
-    title: 'About Aaruchudar',
-    lede: 'Aaruchudar exists so human intelligence gets the same attention we give our tools.',
-    blocks: [
-      {
-        h: 'Why it matters',
-        p: [
-          'Technology is evolving. The question is what happens to the human mind. Access to information does not, by itself, make a clearer thinker.',
-          'Focus, memory, reason, and decision-making deserve the same care we give the tools around them.',
-        ],
-      },
-      {
-        h: 'The belief',
-        p: [
-          'Smarter humans first. Not just machines. Every person can learn, adapt, and evolve.',
-          'Aaruchudar brings neuroscience, cognitive research, and technology together to understand that potential, and to support it across a lifetime.',
-        ],
-      },
-      {
-        h: 'The founder',
-        p: [
-          'Aashika Nethaji is Founder and CEO. The work began from a simple belief: the mind deserves the same investment as the technology changing how we live and work.',
-        ],
-      },
-    ],
-  },
   products: {
     title: 'Products',
     lede: 'Two ways into the work. Ri-Aura looks at the mind. Lumivex follows the path you choose.',
@@ -83,42 +57,6 @@ const PAGES: Record<InfoPageProps['page'], { title: string; lede: string; blocks
         h: 'Learning does not retire',
         p: [
           'From the first years of life through later life, the mind keeps adapting. Perspective and practice still matter after the formal years of school.',
-        ],
-      },
-    ],
-  },
-  careers: {
-    title: 'Careers',
-    lede: 'Aaruchudar builds ways to understand and develop human intelligence.',
-    blocks: [
-      {
-        h: 'The work',
-        p: [
-          'The studio brings neuroscience, cognitive research, and technology together. The products — including Ri-Aura and Lumivex — grow from that work.',
-        ],
-      },
-      {
-        h: 'Write to us',
-        p: [
-          'There is no open listing on this page. If you want to build with us, send a note to hi@aaruchudar.com and tell us what you do.',
-        ],
-      },
-    ],
-  },
-  contact: {
-    title: 'Meet Us',
-    lede: 'Partnerships, product questions, and everything else start with a note.',
-    blocks: [
-      {
-        h: 'Email',
-        p: [
-          'Write to hi@aaruchudar.com. A person reads it and replies.',
-        ],
-      },
-      {
-        h: 'What to send',
-        p: [
-          'Tell us who you are and what you want to explore — research, education, technology, or a conversation about the work.',
         ],
       },
     ],

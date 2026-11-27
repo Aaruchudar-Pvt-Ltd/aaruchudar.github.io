@@ -9,7 +9,8 @@ export type SideNavId =
   | 'perspectives'
   | 'community'
   | 'careers'
-  | 'meet';
+  | 'meet'
+  | 'contact';
 export type SideNavTheme = 'dark' | 'light' | 'pink';
 
 const LINKS: { id: SideNavId; label: string }[] = [
@@ -20,7 +21,8 @@ const LINKS: { id: SideNavId; label: string }[] = [
   { id: 'perspectives', label: 'Perspectives & Insights' },
   { id: 'community', label: 'Community' },
   { id: 'careers', label: 'Careers' },
-  { id: 'meet', label: 'Meet Us' },
+  { id: 'meet', label: 'Meet Aaruchudar' },
+  { id: 'contact', label: 'Contact Us' },
 ];
 
 interface SideNavProps {

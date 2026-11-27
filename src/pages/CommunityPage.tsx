@@ -1,0 +1,198 @@
+import React, { useEffect, useState } from 'react';
+
+const PEOPLE = [
+  'Researchers',
+  'Scientists',
+  'Psychologists',
+  'Educators',
+  'Students',
+  'Academic professionals',
+  'Data specialists',
+  'Technologists',
+  'Interested in human development',
+] as const;
+
+const WAYS = [
+  { id: 'sharing', title: 'Knowledge-sharing' },
+  { id: 'discussions', title: 'Research discussions' },
+  { id: 'experts', title: 'Expert interactions' },
+  { id: 'webinars', title: 'Webinars' },
+  { id: 'academic', title: 'Academic connections' },
+  { id: 'collaboration', title: 'Collaborative initiatives' },
+] as const;
+
+type WayId = (typeof WAYS)[number]['id'];
+
+function WayIcon({ id }: { id: WayId }) {
+  const common = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.4,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+  return (
+    <svg className="community-icon" viewBox="0 0 32 32" aria-hidden="true">
+      {id === 'sharing' && (
+        <>
+          <circle {...common} cx="9" cy="16" r="4.5" />
+          <circle {...common} cx="23" cy="16" r="4.5" />
+          <path {...common} d="M13.5 16h5" />
+        </>
+      )}
+      {id === 'discussions' && (
+        <>
+          <path {...common} d="M6 8h12v8H10l-4 3.5V8z" />
+          <path {...common} d="M14 14h12v8H20l-4 3.5V14z" />
+        </>
+      )}
+      {id === 'experts' && (
+        <>
+          <circle {...common} cx="14" cy="12" r="4" />
+          <path {...common} d="M7 25c.8-4 3.2-6 7-6s6.2 2 7 6" />
+          <path {...common} d="M23 8.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" />
+        </>
+      )}
+      {id === 'webinars' && (
+        <>
+          <rect {...common} x="5" y="7" width="22" height="14" rx="2" />
+          <path {...common} d="M14 12.2v4.6l4.2-2.3z" />
+          <path {...common} d="M12 25h8" />
+        </>
+      )}
+      {id === 'academic' && (
+        <>
+          <circle {...common} cx="8" cy="10" r="3" />
+          <circle {...common} cx="24" cy="10" r="3" />
+          <circle {...common} cx="16" cy="23" r="3" />
+          <path {...common} d="M11 11.5 14.2 20.5M21 11.5 17.8 20.5M11 10h10" />
+        </>
+      )}
+      {id === 'collaboration' && (
+        <>
+          <circle {...common} cx="13" cy="16" r="7" />
+          <circle {...common} cx="20" cy="16" r="7" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export const CommunityPage: React.FC = () => {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+
+  useEffect(() => {
+    document.title = 'Our Community — Aaruchudar';
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setStatus('error');
+      return;
+    }
+    setStatus('sending');
+    window.setTimeout(() => setStatus('done'), 500);
+  };
+
+  return (
+    <main className="community-root">
+      <header className="community-hero">
+        <p className="community-kicker">Our community</p>
+        <h1>A space for people who want to understand more.</h1>
+        <p className="community-lede">
+          Aaruchudar believes that the future of human intelligence research and development should
+          be shaped through collective thinking.
+        </p>
+      </header>
+
+      <section className="community-band community-band-light" aria-labelledby="community-people">
+        <div className="community-split">
+          <h2 id="community-people">The wider conversation</h2>
+          <div className="community-copy">
+            <p>
+              We want to build a community that brings together people from different disciplines
+              and backgrounds who share an interest in understanding the human mind.
+            </p>
+            <p>
+              Researchers, scientists, psychologists, educators, students, academic professionals,
+              data specialists, technologists and individuals interested in human development are
+              all part of the wider conversation we hope to encourage.
+            </p>
+            <ul>
+              {PEOPLE.map((person) => (
+                <li key={person}>{person}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="community-band" aria-labelledby="community-ways">
+        <div className="community-split">
+          <h2 id="community-ways">What participation looks like</h2>
+          <div className="community-copy">
+            <p>
+              The community will create opportunities for knowledge-sharing, research discussions,
+              expert interactions, webinars, academic connections and collaborative initiatives.
+            </p>
+            <p>
+              We want it to be a place where people can ask questions, exchange perspectives, learn
+              from one another and explore ideas that cross traditional disciplinary boundaries.
+            </p>
+          </div>
+        </div>
+        <ul className="community-ways">
+          {WAYS.map((way) => (
+            <li key={way.id}>
+              <WayIcon id={way.id} />
+              <h3>{way.title}</h3>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="community-join" aria-labelledby="community-join">
+        <h2 id="community-join">Community participation</h2>
+        <p>Join the Aaruchudar Community.</p>
+        {status === 'done' ? (
+          <p className="community-done" role="status">
+            You’re on the list.
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate>
+            <label className="visually-hidden" htmlFor="community-email">
+              Email address
+            </label>
+            <input
+              id="community-email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="Your email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (status === 'error') setStatus('idle');
+              }}
+              aria-invalid={status === 'error'}
+              aria-describedby={status === 'error' ? 'community-error' : undefined}
+            />
+            <button type="submit" disabled={status === 'sending'}>
+              {status === 'sending' ? 'Joining…' : 'Join the Aaruchudar Community'}
+            </button>
+            {status === 'error' && (
+              <p id="community-error" className="community-error" role="alert">
+                Use an email address, like name@domain.com.
+              </p>
+            )}
+          </form>
+        )}
+      </section>
+    </main>
+  );
+};
