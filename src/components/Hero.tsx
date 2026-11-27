@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { homeClasses } from '../styles/classNames';
 
 interface HeroProps {
-  onScrollToTop: () => void;
   onScrollToWaitlist: () => void;
   scrollProgress: number;
 }
@@ -278,7 +277,6 @@ function drawBacks() {
 }
 
 export const Hero: React.FC<HeroProps> = ({
-  onScrollToTop,
   onScrollToWaitlist,
   scrollProgress,
 }) => {
@@ -445,21 +443,6 @@ export const Hero: React.FC<HeroProps> = ({
 
       {/* Top Navigation */}
       <nav className={homeClasses.nav}>
-        <button
-          className={homeClasses.logoBtn}
-          onClick={onScrollToTop}
-          aria-label="Aaruchudar — back to top"
-        >
-          <img
-            className={homeClasses.logo}
-            src="/logo.png"
-            alt="Aaruchudar"
-            width={520}
-            height={581}
-            style={{ height: '48px', width: 'auto' }}
-          />
-        </button>
-
         <p className={homeClasses.tagline}>
           Neuroscience, research, and technology, brought together to develop human intelligence.
         </p>

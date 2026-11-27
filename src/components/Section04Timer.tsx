@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -12,9 +12,34 @@ const PARA =
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-function QuestCard({ compact = false }: { compact?: boolean }) {
+const BANDS = ['Gamma', 'Beta', 'Alpha', 'Theta', 'Delta'] as const;
+
+function WaveMarquee() {
+  const words = [...BANDS, ...BANDS];
   return (
-    <article className={compact ? 'acc-qcard acc-qcard-sm' : 'acc-qcard'}>
+    <div className="acc-marquee" aria-hidden="true">
+      {[0, 1].map((row) => (
+        <div className={`acc-marquee-row${row === 1 ? ' acc-marquee-row-back' : ''}`} key={row}>
+          <div className="acc-marquee-track">
+            {[0, 1].map((copy) => (
+              <span className="acc-marquee-copy" key={copy}>
+                {words.map((word, index) => (
+                  <span className="acc-marquee-word" key={`${copy}-${index}`}>
+                    {word}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function QuestCard() {
+  return (
+    <article className="acc-qcard">
       <span className="acc-qshield" aria-hidden="true" />
       <p className="acc-qguild">Understand</p>
       <h3>Look at how you think, without reducing it to a number.</h3>
@@ -54,18 +79,6 @@ export const Section04Timer: React.FC = () => {
   const circleRef = useRef<SVGCircleElement | null>(null);
   const displaceRef = useRef<SVGFEDisplacementMapElement | null>(null);
   const inkedRef = useRef<HTMLDivElement | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(47 * 3600 + 59 * 60 + 33);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 48 * 3600));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const hours = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
-  const minutes = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
-  const seconds = String(secondsLeft % 60).padStart(2, '0');
 
   useGSAP(
     () => {
@@ -89,14 +102,16 @@ export const Section04Timer: React.FC = () => {
       const paint = (progress: number) => {
         const ink = clamp01((progress - 0.05) / 0.4);
         const flip = clamp01((progress - 0.08) / 0.34);
-        const card = 1 - clamp01((progress - 0.46) / 0.14);
-        const phone = clamp01((progress - 0.5) / 0.2);
-        const headline = clamp01((progress - 0.58) / 0.2);
-        const copy = clamp01((progress - 0.7) / 0.16);
+        const card = 1 - clamp01((progress - 0.38) / 0.08);
+        const brain = clamp01((progress - 0.48) / 0.04);
+        const merge = clamp01((progress - 0.54) / 0.26);
+        const headline = clamp01((progress - 0.5) / 0.18);
+        const copy = clamp01((progress - 0.78) / 0.12);
 
         sticky.style.setProperty('--flip', flip.toFixed(4));
         sticky.style.setProperty('--card', card.toFixed(4));
-        sticky.style.setProperty('--phone', phone.toFixed(4));
+        sticky.style.setProperty('--brain', brain.toFixed(4));
+        sticky.style.setProperty('--merge', merge.toFixed(4));
         sticky.style.setProperty('--hl', headline.toFixed(4));
         sticky.style.setProperty('--copy', copy.toFixed(4));
 
@@ -183,19 +198,17 @@ export const Section04Timer: React.FC = () => {
             <span className="acc-line acc-line-2">Towards growth.</span>
           </h2>
 
-          <div className="acc-clock" aria-label={`${hours}:${minutes}:${seconds}`}>
-            <span>{hours}</span>
-            <span className="acc-colon">:</span>
-            <span>{minutes}</span>
-            <span className="acc-colon">:</span>
-            <span>{seconds}</span>
-          </div>
+          <WaveMarquee />
 
-          <div className="acc-phone">
-            <img src="/accept-phone.webp" alt="" width={643} height={1306} />
-            <div className="acc-phone-card">
-              <QuestCard compact />
-            </div>
+          <div className="acc-brain">
+            <img
+              className="acc-brain-img"
+              src="/brains/pieces/whole.png?v=3"
+              alt=""
+              width={1520}
+              height={1264}
+              draggable={false}
+            />
           </div>
 
           <div className="acc-foot">

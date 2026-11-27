@@ -96,7 +96,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       <PageLoader onDone={() => ScrollTrigger.refresh()} />
 
       <Hero
-        onScrollToTop={() => scrollTo(0)}
         onScrollToWaitlist={() => scrollTo('#why')}
         scrollProgress={scrollProgress}
       />

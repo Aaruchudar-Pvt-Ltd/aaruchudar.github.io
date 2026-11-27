@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 export type SideNavId = 'about' | 'products' | 'blogs' | 'careers' | 'contact';
@@ -23,9 +23,33 @@ export const SideNav: React.FC<SideNavProps> = ({
   active,
   onSelect,
 }) => {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   const nav = (
-    <nav className={`side-nav is-${theme}`} aria-label="Pages">
-      <img className="side-nav-mark" src="/Fav.png" alt="" width={512} height={512} />
+    <nav className={`side-nav is-${theme}${open ? ' is-open' : ''}`} aria-label="Pages">
+      <div className="side-nav-bar">
+        <button
+          type="button"
+          className="side-nav-burger"
+          aria-expanded={open}
+          aria-controls="side-nav-links"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
       <ul id="side-nav-links">
         {LINKS.map((link) => {
           const isCurrent = active === link.id;
@@ -35,7 +59,10 @@ export const SideNav: React.FC<SideNavProps> = ({
                 type="button"
                 className={isCurrent ? 'is-current' : undefined}
                 aria-current={isCurrent ? 'page' : undefined}
-                onClick={() => onSelect(link.id)}
+                onClick={() => {
+                  onSelect(link.id);
+                  setOpen(false);
+                }}
               >
                 {link.label}
               </button>
