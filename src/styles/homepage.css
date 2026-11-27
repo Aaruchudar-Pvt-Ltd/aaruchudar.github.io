@@ -422,10 +422,26 @@
   height: 100%;
   border-radius: 18px 18px 24px 24px;
 }
-#products {
+.ch5-hold {
   position: relative;
   z-index: 7;
+  height: 200vh;
   margin-top: -100vh;
+  background: #010101;
+}
+#products {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  margin-top: 0;
+  height: 100vh;
+  height: 100svh;
+  transform-origin: center center;
+}
+#principles {
+  margin-top: -100vh;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -32px 80px rgba(0, 0, 0, 0.55);
 }
 @media (max-width: 768px) {
   .ch4-hold { height: auto; }
@@ -438,10 +454,14 @@
   }
   .ch4-labels { left: 16px; right: 16px; top: 18px; }
   .ch4-phone { position: relative; top: auto; left: auto; height: 52vh; margin: 24px auto 0; transform: none; }
-  #products { margin-top: 0; }
+  .ch5-hold { height: 180vh; margin-top: 0; }
+  #principles { margin-top: -80vh; border-radius: 24px 24px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   #founder { --vreveal: 1; --vsheet: 0; }
+  .ch5-hold { height: auto; margin-top: 0; }
+  #products { position: relative; height: auto; min-height: 100svh; }
+  #principles { margin-top: 0; border-radius: 0; box-shadow: none; }
 }
 
 /* Chapter 05: the totem frame, with the brain in place of the animal. */
@@ -499,7 +519,7 @@
   border: 0;
 }
 
-/* Chapter 06: balls fall and pile up under each principle. */
+/* Chapter 06: the four principles, without the falling balls. */
 #principles {
   background: #120e0c;
   z-index: 8;
@@ -519,27 +539,11 @@
   top: auto;
   bottom: 22vh;
 }
-#principles .stats-balls {
-  filter: url(#stats-goo);
-}
-.stats-goo-def {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-#principles .stats-tile-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
 @media (min-width: 769px) {
   #principles ._grid_10nox_203 { display: none; }
 }
 @media (max-width: 768px) {
-  #principles ._labels_10nox_120,
-  #principles .stats-balls-desktop { display: none; }
+  #principles ._labels_10nox_120 { display: none; }
 }
 
 /* Chapter 07: shield cards travel around the circle. */
@@ -634,4 +638,204 @@
     font-size: 16px;
   }
   #waitlist-section > div { max-width: 1080px; }
+}
+
+/* Waitlist sits above the partnership footer. */
+.waitlist {
+  position: relative;
+  z-index: 9;
+  background: #000;
+  color: #fff;
+  padding: 88px 24px 140px;
+}
+.waitlist-inner {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  text-align: center;
+}
+.waitlist-kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 48px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 242, 0.55);
+}
+.waitlist h2 {
+  margin: 0 0 16px;
+  font-family: "PP Pangaia", Georgia, serif;
+  font-size: clamp(32px, 7vw, 76px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.waitlist p {
+  max-width: 460px;
+  margin: 0 auto 36px;
+  color: rgba(239, 233, 242, 0.55);
+  font-family: Switzer, sans-serif;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.55;
+}
+.waitlist form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.waitlist-input {
+  width: min(100%, 520px);
+  border: 0;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  padding: 8px 8px 12px;
+  font-family: "PP Pangaia", Georgia, serif;
+  font-size: clamp(22px, 5vw, 48px);
+  font-weight: 300;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+}
+.waitlist-input::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+.waitlist-input:focus-visible {
+  outline: none;
+  border-bottom-color: #f0c4ff;
+}
+.waitlist button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #f0c4ff;
+  color: #1a1018;
+  padding: 12px 22px;
+  font-family: Switzer, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.waitlist button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.waitlist-error,
+.waitlist-done {
+  margin: 0;
+  color: #f0c4ff;
+  font-size: 15px;
+}
+@media (max-width: 420px) {
+  .waitlist { padding: 64px 16px 128px; }
+  .waitlist-kicker { margin-bottom: 32px; }
+}
+
+/* Bottom page nav. Same glass pill as “Our Products”, laid out as a horizontal bar. */
+.side-nav {
+  --pill-accent: #ffcdff;
+  --pill-btn-bg: #ffffff24;
+  --pill-btn-fg: #ffcdff;
+  --pill-body: #18181899;
+  --pill-border: #ffffff24;
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--pill-border);
+  border-radius: 84px;
+  background: var(--pill-body);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  font-family: Switzer, var(--font-sans), sans-serif;
+}
+.side-nav.is-light {
+  --pill-accent: #5f5138;
+  --pill-btn-bg: #f4f1ec;
+  --pill-btn-fg: #5f5138;
+  --pill-body: #fff;
+  --pill-border: #00000024;
+}
+.side-nav.is-pink {
+  --pill-accent: #54244c6b;
+  --pill-btn-bg: #ffffff80;
+  --pill-btn-fg: #7c4f74;
+  --pill-body: #602a5633;
+  --pill-border: #ffffff4d;
+}
+.side-nav-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+.side-nav ul {
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.side-nav li button {
+  appearance: none;
+  width: auto;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pill-btn-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.35s, color 0.35s, filter 0.15s;
+}
+.side-nav li button.is-current,
+.side-nav li button:hover,
+.side-nav li button:focus-visible {
+  background: var(--pill-btn-bg);
+}
+.side-nav li button:focus-visible {
+  outline: 2px solid var(--pill-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .side-nav {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    transform: none;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 4px 4px 8px;
+  }
+  .side-nav-mark {
+    width: 22px;
+    height: 22px;
+  }
+  .side-nav li button {
+    font-size: 11px;
+    padding: 10px 7px;
+  }
 }

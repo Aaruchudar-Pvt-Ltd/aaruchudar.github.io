@@ -12,18 +12,24 @@ import { VoiceFeedback } from '../components/VoiceFeedback';
 import { TotemShowcase } from '../components/TotemShowcase';
 import { StatsSimulation } from '../components/StatsSimulation';
 import { GuildsWheel } from '../components/GuildsWheel';
+import { WaitlistSection } from '../components/WaitlistSection';
 import { WaitlistFooter } from '../components/WaitlistFooter';
-import { WaitlistPill } from '../components/WaitlistPill';
+import type { SideNavTheme } from '../components/SideNav';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface HomePageProps {
   onNavigateLegal: (page: 'privacy' | 'terms') => void;
+  onOpenPage: (page: 'about' | 'products') => void;
+  onTheme: (theme: SideNavTheme) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  onNavigateLegal,
+  onOpenPage,
+  onTheme,
+}) => {
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [pillTheme, setPillTheme] = useState<'dark' | 'light' | 'pink'>('dark');
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -45,17 +51,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
       const totalH = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = scrollY / (totalH || 1);
 
+      let nextTheme: 'dark' | 'light' | 'pink' = 'dark';
       if (ratio > 0.38 && ratio < 0.6) {
-        setPillTheme('light');
+        nextTheme = 'light';
       } else if (ratio >= 0.2 && ratio <= 0.38) {
-        setPillTheme('pink');
+        nextTheme = 'pink';
       } else if (ratio >= 0.85 && ratio < 0.94) {
-        setPillTheme('light');
+        nextTheme = 'light';
       } else if (ratio >= 0.94) {
-        setPillTheme('pink');
-      } else {
-        setPillTheme('dark');
+        nextTheme = 'pink';
       }
+      onTheme(nextTheme);
     };
 
     lenis.on('scroll', handleScroll);
@@ -79,7 +85,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };
-  }, []);
+  }, [onTheme]);
 
   const scrollTo = (target: string | number) => {
     lenisRef.current?.scrollTo(target, { duration: 1.4 });
@@ -109,9 +115,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
 
       <GuildsWheel />
 
-      <WaitlistFooter onNavigateLegal={onNavigateLegal} />
+      <WaitlistSection />
 
-      <WaitlistPill theme={pillTheme} onClick={() => scrollTo('#products')} />
+      <WaitlistFooter onNavigateLegal={onNavigateLegal} onOpenPage={onOpenPage} />
     </div>
   );
 };

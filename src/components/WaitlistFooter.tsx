@@ -3,9 +3,10 @@ import { footerClasses } from '../styles/classNames';
 
 interface WaitlistFooterProps {
   onNavigateLegal: (page: 'privacy' | 'terms') => void;
+  onOpenPage: (page: 'about' | 'products') => void;
 }
 
-export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal }) => {
+export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal, onOpenPage }) => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
   const [quipMessage, setQuipMessage] = useState<string | null>(null);
@@ -187,7 +188,7 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
           }}
         >
           <span>Let’s build something meaningful</span>
-          <span>08</span>
+          <span>09</span>
         </div>
 
         <div
@@ -314,9 +315,28 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>EXPLORE</span>
             <a href="#top" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
-            <a href="#why" style={{ color: 'inherit', textDecoration: 'none' }}>About Us</a>
-            <a href="#products" style={{ color: 'inherit', textDecoration: 'none' }}>Our Products</a>
+            <a
+              href="/about"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenPage('about');
+              }}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              About Us
+            </a>
+            <a
+              href="/products"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenPage('products');
+              }}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              Our Products
+            </a>
             <a href="#journey" style={{ color: 'inherit', textDecoration: 'none' }}>Blogs & Insights</a>
+            <a href="#waitlist" style={{ color: 'inherit', textDecoration: 'none' }}>Join the list</a>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>CONNECT</span>

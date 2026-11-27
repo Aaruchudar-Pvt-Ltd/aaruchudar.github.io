@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { colontitleClasses, totemClasses as t } from '../styles/classNames';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface MindView {
   slug: string;
@@ -47,6 +52,8 @@ const VIEWS: MindView[] = [
 ];
 
 export const TotemShowcase: React.FC = () => {
+  const holdRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -182,8 +189,33 @@ export const TotemShowcase: React.FC = () => {
 
   const next = () => setActiveIdx((index) => (index + 1) % VIEWS.length);
 
+  useGSAP(() => {
+    const section = sectionRef.current;
+    const nextSection = document.getElementById('principles');
+    if (!section || !nextSection) return;
+
+    const motion = gsap.matchMedia();
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.to(section, {
+        scale: 0.86,
+        opacity: 0,
+        borderRadius: 32,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: nextSection,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true,
+        },
+      });
+    });
+
+    return () => motion.revert();
+  }, { scope: holdRef });
+
   return (
-    <section id="products" className={t.totem} aria-label="Ri-Aura">
+    <div className="ch5-hold" ref={holdRef}>
+    <section id="products" ref={sectionRef} className={t.totem} aria-label="Ri-Aura">
       <div className={t.backdrop} />
 
       <div className={`${colontitleClasses.colontitle} ${colontitleClasses.dark}`}>
@@ -259,5 +291,6 @@ export const TotemShowcase: React.FC = () => {
         </div>
       </div>
     </section>
+    </div>
   );
 };
