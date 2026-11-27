@@ -100,7 +100,7 @@ export const Section05Journey: React.FC = () => {
           style={{
             color: '#000',
             fontFamily: 'PP Pangaia, Georgia, serif',
-            fontSize: 'clamp(36px, 5.5vw, 76px)',
+            fontSize: 'clamp(24px, 6.2vw, 76px)',
             fontWeight: 300,
             lineHeight: 1.05,
             textTransform: 'uppercase',
@@ -157,19 +157,7 @@ export const Section05Journey: React.FC = () => {
           {STAGES.map((story, idx) => {
             const num = String(idx + 1).padStart(2, '0');
             return (
-              <div
-                className={homeClasses.s5row}
-                data-stage=""
-                key={story.stage}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'minmax(0, 1.2fr) minmax(180px, auto) minmax(0, 1.8fr)',
-                  alignItems: 'center',
-                  gap: '32px',
-                  padding: '28px 0',
-                  borderTop: '1px solid rgba(0, 0, 0, 0.1)',
-                }}
-              >
+              <div className={homeClasses.s5row} data-stage="" key={story.stage}>
                 <div className={homeClasses.s5left}>
                   <div>
                     <p
@@ -218,9 +206,6 @@ export const Section05Journey: React.FC = () => {
                   height={480}
                   loading="lazy"
                   style={{
-                    clipPath: 'none',
-                    width: 'clamp(170px, 14vw, 201px)',
-                    height: 'clamp(112px, 9.2vw, 133px)',
                     objectFit: 'cover',
                     borderRadius: '8px',
                     display: 'block',

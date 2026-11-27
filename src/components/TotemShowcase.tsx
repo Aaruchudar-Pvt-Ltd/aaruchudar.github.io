@@ -1,105 +1,261 @@
-import React, { useState } from 'react';
-import { totemClasses } from '../styles/classNames';
-import { ChapterPill } from './ChapterPill';
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { colontitleClasses, totemClasses as t } from '../styles/classNames';
 
-interface ProductView {
+interface MindView {
   slug: string;
-  name: string;
-  epithet: string;
-  description: string;
-  image: string;
+  pill: string;
+  back: string;
+  front: string;
+  blurb: string;
+  pitch: string;
 }
 
-const VIEWS: ProductView[] = [
+const VIEWS: MindView[] = [
   {
     slug: 'assess',
-    name: 'Assess',
-    epithet: 'Ri-Aura',
-    description: 'Cognitive assessments that reveal how you think, remember, and decide.',
-    image: '/brains/04.jpg',
+    pill: 'Assess',
+    back: 'Assess',
+    front: 'the mind',
+    blurb: 'See how you think, remember, and decide.',
+    pitch: 'You pick one when you start. It stays with you, and it deepens as you do. Pick the one you are ready to understand.',
   },
   {
-    slug: 'activities',
-    name: 'Activities',
-    epithet: 'Ri-Aura',
-    description: 'Interactive experiences that turn insight into practice.',
-    image: '/brains/02.jpg',
+    slug: 'practice',
+    pill: 'Practice',
+    back: 'Practice',
+    front: 'the work',
+    blurb: 'Turn a finding into something you can repeat.',
+    pitch: 'Insight only matters if it becomes a habit. Short practices train focus, memory, and the way you decide.',
   },
   {
-    slug: 'insights',
-    name: 'Insights',
-    epithet: 'Ri-Aura',
-    description: 'A clear view of performance, without reducing the mind to one score.',
-    image: '/brains/05.jpg',
+    slug: 'insight',
+    pill: 'Insight',
+    back: 'Insight',
+    front: 'the view',
+    blurb: 'Focus, memory, and decision, held in one view.',
+    pitch: 'A clear picture of performance, without reducing the mind to a single score.',
   },
   {
     slug: 'growth',
-    name: 'Growth',
-    epithet: 'Ri-Aura',
-    description: 'Personal development that continues as life changes.',
-    image: '/brains/06.jpg',
+    pill: 'Growth',
+    back: 'Growth',
+    front: 'for life',
+    blurb: 'A picture of the mind that keeps up with life.',
+    pitch: 'The same mind, seen again as the years change what you ask of it.',
   },
 ];
 
 export const TotemShowcase: React.FC = () => {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const active = VIEWS[activeIdx];
 
+  useEffect(() => {
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
+    camera.position.set(0.15, 0.02, 5.4);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.72, 40),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.set(0.05, -1.15, -0.2);
+    shadow.scale.set(1.2, 1, 0.42);
+    scene.add(shadow);
+
+    const geoHolders: THREE.BufferGeometry[] = [shadow.geometry];
+    const materials: THREE.Material[] = [shadow.material as THREE.Material];
+    let disposed = false;
+
+    const texture = new THREE.TextureLoader().load('/brains/totem.png?v=2', (tex) => {
+      if (disposed) {
+        tex.dispose();
+        return;
+      }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const aspect = tex.image.width / tex.image.height;
+      const height = 2.15;
+      const geo = new THREE.PlaneGeometry(height * aspect, height);
+      geoHolders.push(geo);
+      for (let i = 0; i < 16; i += 1) {
+        const front = i === 15;
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false,
+          opacity: front ? 1 : 0.2,
+          color: front ? 0xffffff : 0xd9a49a,
+          side: THREE.DoubleSide,
+        });
+        materials.push(mat);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = (i - 15) * 0.014;
+        if (!front) mesh.scale.setScalar(0.992);
+        group.add(mesh);
+      }
+    });
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let targetY = 0.28;
+    let targetX = 0.06;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const resize = () => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(h, 1);
+      camera.position.z = w < 760 ? 3.55 : 5.4;
+      camera.position.x = w < 760 ? 0 : 0.15;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(stage);
+
+    const onDown = (event: PointerEvent) => {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!dragging) return;
+      targetY += (event.clientX - lastX) * 0.005;
+      targetX += (event.clientY - lastY) * 0.003;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      targetY = Math.max(-0.65, Math.min(0.75, targetY));
+      targetX = Math.max(-0.32, Math.min(0.32, targetX));
+    };
+    const onUp = () => {
+      dragging = false;
+    };
+    stage.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    const clock = new THREE.Clock();
+    let frame = 0;
+    const tick = () => {
+      const time = clock.getElapsedTime();
+      if (!dragging && !reduced) {
+        targetY += (0.28 + Math.sin(time * 0.45) * 0.14 - targetY) * 0.012;
+        targetX += (0.06 + Math.sin(time * 0.33) * 0.04 - targetX) * 0.012;
+      }
+      group.rotation.y += (targetY - group.rotation.y) * 0.08;
+      group.rotation.x += (targetX - group.rotation.x) * 0.08;
+      group.position.y = reduced ? 0 : Math.sin(time * 0.7) * 0.035;
+      renderer.render(scene, camera);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      stage.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      geoHolders.forEach((geo) => geo.dispose());
+      materials.forEach((mat) => mat.dispose());
+      texture.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  const next = () => setActiveIdx((index) => (index + 1) % VIEWS.length);
+
   return (
-    <section id="products" className={totemClasses.totem} style={{ position: 'relative', overflow: 'hidden' }}>
-      <ChapterPill label="Ri-Aura" chapter="05" tone="dark" />
+    <section id="products" className={t.totem} aria-label="Ri-Aura">
+      <div className={t.backdrop} />
 
-      <div className={totemClasses.stage} style={{ pointerEvents: 'none' }}>
-        <img
-          key={active.slug}
-          className={totemClasses.stageImg}
-          src={active.image}
-          alt=""
-          width={1152}
-          height={864}
-        />
+      <div className={`${colontitleClasses.colontitle} ${colontitleClasses.dark}`}>
+        <span>Ri-Aura</span>
+        <span>Chapter 05</span>
       </div>
 
-      <div className={totemClasses.topbar}>
-        <h2 className={totemClasses.title}>UNDERSTAND YOUR MIND.</h2>
-        <p className={totemClasses.oneLiner}>
-          Ri-Aura explores cognitive potential through assessment, activity, and insight.
+      <div className={t.topbar}>
+        <p className={t.oneLiner} key={active.slug}>
+          {active.blurb}
         </p>
+        <div className={t.number} aria-hidden="true">
+          <span className={t.paren}>(</span>
+          <span className={t.digit} key={activeIdx}>
+            {activeIdx + 1}
+          </span>
+          <span className={t.paren}>)</span>
+        </div>
       </div>
 
-      <div className={totemClasses.bottom} style={{ position: 'relative', zIndex: 30, pointerEvents: 'auto' }}>
-        <div className={totemClasses.selector}>
-          <div className={totemClasses.number}>
-            <span className={totemClasses.paren}>(</span>
-            <span className={totemClasses.digit}>{activeIdx + 1}</span>
-            <span className={totemClasses.paren}>)</span>
-          </div>
+      <div className={t.nameBack} aria-hidden="true" key={`${active.slug}-back`}>
+        <span className={t.wordMask}>
+          <span className={t.word}>{active.back}</span>
+        </span>
+      </div>
 
-          <h3 className={totemClasses.titleLine}>
-            {active.name.toUpperCase()} · {active.epithet.toUpperCase()}
-          </h3>
+      <div ref={stageRef} className={`${t.stage} totem-stage`}>
+        <canvas ref={canvasRef} className="totem-brain" />
+      </div>
 
-          <p className={totemClasses.pitch}>{active.description}</p>
-        </div>
+      <div className={t.scrim} />
 
-        <div
-          className={totemClasses.pills}
-          role="tablist"
-          aria-label="Ri-Aura features"
-          style={{ position: 'relative', zIndex: 40, pointerEvents: 'auto' }}
-        >
-          {VIEWS.map((view, idx) => (
-            <button
-              key={view.slug}
-              role="tab"
-              aria-selected={idx === activeIdx}
-              className={`${totemClasses.pill} ${idx === activeIdx ? totemClasses.pillOn : ''}`}
-              onClick={() => setActiveIdx(idx)}
-              style={{ cursor: 'pointer', pointerEvents: 'auto' }}
-            >
-              {view.name}
-            </button>
+      <h2 className={t.nameFront} key={`${active.slug}-front`}>
+        <span className="visually-hidden">{`${active.back} ${active.front}`}</span>
+        <span aria-hidden="true">
+          {active.front.split(' ').map((word) => (
+            <span className={t.wordMask} key={word}>
+              <span className={t.word}>{word}</span>
+            </span>
           ))}
+        </span>
+      </h2>
+
+      <div className={t.divider} />
+
+      <div className={t.bottom}>
+        <h3 className={t.title}>
+          <span className={t.titleLine}>Understand</span>
+          <span className={t.titleLine}>your mind.</span>
+        </h3>
+
+        <div className={t.selector}>
+          <button type="button" className="totem-next" onClick={next} aria-label="Next view">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M4 9h10M10 5l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <p className={t.pitch}>{active.pitch}</p>
+          <div className={t.pills} role="tablist" aria-label="Ri-Aura">
+            {VIEWS.map((view, index) => (
+              <button
+                key={view.slug}
+                type="button"
+                role="tab"
+                aria-selected={index === activeIdx}
+                className={`${t.pill} ${index === activeIdx ? t.pillOn : ''}`}
+                onClick={() => setActiveIdx(index)}
+              >
+                {view.pill}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>

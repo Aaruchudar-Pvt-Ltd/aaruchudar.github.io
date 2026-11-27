@@ -443,3 +443,195 @@
 @media (prefers-reduced-motion: reduce) {
   #founder { --vreveal: 1; --vsheet: 0; }
 }
+
+/* Chapter 05: the totem frame, with the brain in place of the animal. */
+#products ._backdrop_1pamk_57 {
+  background:
+    radial-gradient(ellipse 46% 58% at 58% 44%, rgba(96, 64, 46, 0.5) 0%, rgba(28, 16, 12, 0.15) 48%, transparent 72%),
+    radial-gradient(ellipse 90% 88% at 50% 46%, #1c1512 0%, #070605 70%);
+}
+#products .totem-brain {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (min-width: 769px) {
+  #products ._nameBack_1pamk_14 {
+    left: max(24px, 3vw);
+    transform: translate(0, -50%);
+    font-size: clamp(52px, 8.4vw, 118px);
+    text-align: left;
+  }
+  #products ._title_1pamk_227 {
+    position: relative;
+    z-index: 2;
+    transform: translateY(-52px);
+  }
+}
+@media (pointer: fine) {
+  #products .totem-stage { pointer-events: auto; cursor: grab; }
+  #products .totem-stage:active { cursor: grabbing; }
+}
+.totem-next {
+  width: 46px;
+  height: 46px;
+  margin-bottom: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.totem-next svg { width: 18px; height: 18px; display: block; }
+.totem-next:hover { background: rgba(255, 255, 255, 0.1); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Chapter 06: balls fall and pile up under each principle. */
+#principles {
+  background: #120e0c;
+  z-index: 8;
+}
+#principles ._backdrop_10nox_29 {
+  background:
+    radial-gradient(ellipse 75% 68% at 58% 38%, rgba(78, 52, 36, 0.45), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 18% 78%, rgba(48, 28, 20, 0.35), transparent 72%),
+    #110e0c;
+}
+#principles ._head_10nox_66,
+#principles ._body_10nox_99,
+#principles ._labels_10nox_120 {
+  z-index: 4;
+}
+#principles ._label_10nox_120 {
+  top: auto;
+  bottom: 22vh;
+}
+#principles .stats-balls {
+  filter: url(#stats-goo);
+}
+.stats-goo-def {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+#principles .stats-tile-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+@media (min-width: 769px) {
+  #principles ._grid_10nox_203 { display: none; }
+}
+@media (max-width: 768px) {
+  #principles ._labels_10nox_120,
+  #principles .stats-balls-desktop { display: none; }
+}
+
+/* Chapter 07: shield cards travel around the circle. */
+#lumivex {
+  --spin: 0deg;
+  z-index: 8;
+}
+#lumivex ._wheel_194d4_34 {
+  transform: rotate(var(--spin));
+  transform-origin: center center;
+}
+.guild-live-name {
+  position: absolute;
+  z-index: 3;
+  top: 28.5vw;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .guild-live-name { top: 236px; max-width: calc(100% - 32px); text-align: center; }
+}
+
+/* Responsive pass: keep the desktop composition, and let narrow,
+   tablet, and very wide screens breathe without clipping type. */
+.home-root {
+  overflow-x: clip;
+}
+#waitlist-section h3,
+#why ._s2head_bwga5_205,
+.acc-head,
+#founder ._colL_bknov_27,
+#founder ._colR_bknov_28 {
+  overflow-wrap: break-word;
+}
+#waitlist-section a,
+#waitlist-section button {
+  min-height: 44px;
+}
+@media (max-width: 420px) {
+  #why ._s2head_bwga5_205 {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+  #why ._s2line_bwga5_214 {
+    white-space: normal;
+  }
+  #founder ._colL_bknov_27,
+  #founder ._colR_bknov_28 {
+    font-size: clamp(22px, 7.4vw, 28px);
+  }
+  .acc-flipper { width: 168px; height: 236px; }
+  .acc-head { font-size: clamp(26px, 8vw, 34px); }
+  #waitlist-section { padding-left: 16px !important; padding-right: 16px !important; }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  #why ._s2head_bwga5_205 { font-size: clamp(40px, 5.6vw, 72px); }
+  #why ._s2body_bwga5_220 { width: min(320px, 36vw); }
+  .acc-head { font-size: min(5.2vw, 7.2vh); }
+  .acc-clock { font-size: 16vw; }
+  .acc-phone { height: 42vh; top: 26vh; }
+  .acc-foot { left: 24px; right: 24px; gap: 4vw; }
+  #founder ._colL_bknov_27,
+  #founder ._colR_bknov_28 { font-size: clamp(28px, 4.4vw, 52px); }
+  #products ._nameBack_1pamk_14,
+  #products ._nameFront_1pamk_13 { font-size: clamp(44px, 7.2vw, 92px); }
+}
+@media (max-width: 768px) {
+  #journey ._s5row_bwga5_758 { min-width: 0; }
+  #journey ._s5desc_bwga5_813 {
+    width: 100%;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  #journey ._s5photo_bwga5_805 { max-width: 100%; }
+  .guild-live-name { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (pointer: coarse) {
+  #products ._pill_1pamk_251 { min-height: 44px; }
+  .totem-next { width: 44px; height: 44px; }
+  ._pillBtn_bwga5_622 { min-height: 44px; }
+}
+@media (min-width: 1920px) {
+  #why ._s2body_bwga5_220,
+  .acc-para,
+  #principles ._body_10nox_99 {
+    font-size: 16px;
+  }
+  #waitlist-section > div { max-width: 1080px; }
+}

@@ -207,7 +207,7 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
         <h3
           style={{
             fontFamily: '"PP Pangaia", Georgia, serif',
-            fontSize: 'clamp(40px, 6vw, 76px)',
+            fontSize: 'clamp(28px, 8vw, 76px)',
             fontWeight: 300,
             textTransform: 'uppercase',
             lineHeight: 1.05,

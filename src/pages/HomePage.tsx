@@ -60,6 +60,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
 
     lenis.on('scroll', handleScroll);
 
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
+    window.addEventListener('resize', onResize);
+
     const onTick = (time: number) => {
       lenis.raf(time * 1000);
     };
@@ -67,6 +74,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onResize);
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };

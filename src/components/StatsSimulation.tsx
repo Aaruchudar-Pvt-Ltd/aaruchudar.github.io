@@ -1,207 +1,262 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
-import { statsClasses } from '../styles/classNames';
-import { ChapterPill } from './ChapterPill';
+import { colontitleClasses, statsClasses as s } from '../styles/classNames';
 
 interface StatColumn {
-  key: string;
   label: string;
-  guild: string;
-  color: string;
-  pattern: string;
   value: number;
+  count: number;
+  colors: string[];
 }
 
 const STATS: StatColumn[] = [
-  {
-    key: '01',
-    label: 'Understand',
-    guild: 'Explore the dimensions of intelligence.',
-    color: '#f5b945',
-    pattern: '/patterns/stats-bg-char.webp',
-    value: 1,
-  },
-  {
-    key: '02',
-    label: 'Assess',
-    guild: 'See cognitive abilities with clarity.',
-    color: '#ff6b4a',
-    pattern: '/patterns/stats-bg-str.webp',
-    value: 2,
-  },
-  {
-    key: '03',
-    label: 'Develop',
-    guild: 'Grow through activity and learning.',
-    color: '#4ecb8a',
-    pattern: '/patterns/stats-bg-wis.webp',
-    value: 3,
-  },
-  {
-    key: '04',
-    label: 'Evolve',
-    guild: 'Keep developing across a lifetime.',
-    color: '#5b8def',
-    pattern: '/patterns/stats-bg-int.webp',
-    value: 4,
-  },
+  { label: 'Understand', value: 28, count: 14, colors: ['#ff4b3a', '#ff7a2a', '#f2c14e', '#46d0ea', '#8fd8f2'] },
+  { label: 'Assess', value: 44, count: 20, colors: ['#7fd4f2', '#3ec4e6', '#67b4ff', '#b7e6f7'] },
+  { label: 'Develop', value: 88, count: 32, colors: ['#f7a4e4', '#ff8ec8', '#f3b7dc', '#e7a0ee', '#ffc4ea'] },
+  { label: 'Evolve', value: 28, count: 14, colors: ['#2f6dff', '#3d86ff', '#1d4ed8', '#7aa6ff', '#2450d4'] },
 ];
 
-const SUBHEAD =
-  'Four principles guide the work. Understand the mind, assess it with care, develop it through practice, and keep evolving.';
+const BODY =
+  'Point at the part of the mind you want to build, and the work gathers there. Understand, assess, develop, evolve. Some of it lands where you aimed. Some of it surprises you. Either way, it adds up into someone you were not last month.';
 
-export const StatsSimulation: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+interface Ball {
+  body: Matter.Body;
+  color: string;
+  radius: number;
+}
 
-  // Matter.js 2D Physics Simulation for Falling Stat Tiles
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+function runPile(canvas: HTMLCanvasElement, columns: StatColumn[], reduced: boolean) {
+  const { Engine, Runner, Bodies, Composite, Body, Events } = Matter;
+  const engine = Engine.create({ gravity: { x: 0, y: reduced ? 0 : 1.35 } });
+  const width = canvas.clientWidth || 1;
+  const height = canvas.clientHeight || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => undefined;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const { Engine, Render, Runner, Bodies, Composite, Events } = Matter;
-
-    const engine = Engine.create({
-      gravity: { x: 0, y: 1.1, scale: 0.001 },
-    });
-
-    const width = canvas.clientWidth || 1000;
-    const height = 480;
-    canvas.width = width;
-    canvas.height = height;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Create 4 columns separated by walls
-    const colWidth = width / 4;
-    const walls: Matter.Body[] = [];
-
-    // Floor
-    walls.push(Bodies.rectangle(width / 2, height + 20, width * 2, 40, { isStatic: true }));
-
-    // Column Dividers
-    for (let i = 0; i <= 4; i++) {
-      walls.push(Bodies.rectangle(i * colWidth, height / 2, 8, height, { isStatic: true }));
+  const colW = width / columns.length;
+  const walls = [
+    Bodies.rectangle(width / 2, height + 28, width * 2, 56, { isStatic: true }),
+    Bodies.rectangle(-24, height / 2, 48, height * 3, { isStatic: true }),
+    Bodies.rectangle(width + 24, height / 2, 48, height * 3, { isStatic: true }),
+  ];
+  if (columns.length > 1) {
+    for (let i = 1; i < columns.length; i += 1) {
+      walls.push(Bodies.rectangle(i * colW, height / 2, 4, height * 2, { isStatic: true }));
     }
-    Composite.add(engine.world, walls);
+  }
+  Composite.add(engine.world, walls);
 
-    // Spawn tiles based on stat values
-    const tiles: { body: Matter.Body; color: string; pattern: string }[] = [];
-    const images: { [key: string]: HTMLImageElement } = {};
+  const balls: Ball[] = [];
+  const queue: { x: number; color: string; radius: number }[] = [];
+  columns.forEach((column, index) => {
+    const center = (index + 0.5) * colW;
+    for (let n = 0; n < column.count; n += 1) {
+      const radius = 16 + Math.random() * 20 + (n % 5 === 0 ? 10 : 0);
+      const reach = Math.max(6, colW / 2 - radius - 14);
+      queue.push({
+        x: center + (Math.random() - 0.5) * 2 * reach,
+        color: column.colors[n % column.colors.length],
+        radius,
+      });
+    }
+  });
 
-    STATS.forEach((stat) => {
-      const img = new Image();
-      img.src = stat.pattern;
-      images[stat.pattern] = img;
+  const order: typeof queue = [];
+  const buckets = columns.map(() => [] as typeof queue);
+  queue.forEach((item, index) => {
+    buckets[index % columns.length].push(item);
+  });
+  const longest = Math.max(...buckets.map((bucket) => bucket.length));
+  for (let n = 0; n < longest; n += 1) {
+    buckets.forEach((bucket) => {
+      if (bucket[n]) order.push(bucket[n]);
     });
+  }
 
-    STATS.forEach((stat, colIdx) => {
-      const numTiles = Math.round(stat.value / 8);
-      const colCenter = colIdx * colWidth + colWidth / 2;
-      const tileW = colWidth * 0.72;
-      const tileH = 26;
+  const spawn = (item: (typeof order)[number], y: number) => {
+    const body = Bodies.circle(item.x, y, item.radius, {
+      restitution: 0.18,
+      friction: 0.35,
+      frictionAir: 0.012,
+      density: 0.002,
+      isStatic: reduced,
+    });
+    balls.push({ body, color: item.color, radius: item.radius });
+    Composite.add(engine.world, body);
+  };
 
-      for (let j = 0; j < numTiles; j++) {
-        const body = Bodies.rectangle(
-          colCenter + (Math.random() - 0.5) * 8,
-          -j * 40 - 20,
-          tileW,
-          tileH,
-          {
-            chamfer: { radius: 6 },
-            restitution: 0.25,
-            friction: 0.8,
-            density: 0.002,
-          }
-        );
-        tiles.push({ body, color: stat.color, pattern: stat.pattern });
+  if (reduced) {
+    const rows = columns.map(() => 0);
+    order.forEach((item) => {
+      const index = Math.min(columns.length - 1, Math.floor(item.x / colW));
+      const y = height - 24 - item.radius - rows[index];
+      rows[index] += item.radius * 1.55;
+      spawn(item, y);
+    });
+  }
+
+  let next = 0;
+  let spawnAt = 0;
+  const pointer = { x: 0, y: 0, on: false };
+
+  const onMove = (event: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = event.clientX - rect.left;
+    pointer.y = event.clientY - rect.top;
+    pointer.on = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+  };
+  window.addEventListener('pointermove', onMove);
+
+  Events.on(engine, 'beforeUpdate', () => {
+    if (!reduced && next < order.length && engine.timing.timestamp >= spawnAt) {
+      spawn(order[next], -30 - Math.random() * 40);
+      next += 1;
+      spawnAt = engine.timing.timestamp + 55;
+    }
+    if (!pointer.on) return;
+    balls.forEach((ball) => {
+      const dx = ball.body.position.x - pointer.x;
+      const dy = ball.body.position.y - pointer.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0 && dist < 110) {
+        const push = ((110 - dist) / 110) * 0.0016;
+        Body.applyForce(ball.body, ball.body.position, { x: (dx / dist) * push, y: (dy / dist) * push });
       }
     });
+  });
 
-    Composite.add(
-      engine.world,
-      tiles.map((t) => t.body)
-    );
+  const runner = Runner.create();
+  Runner.run(runner, engine);
 
-    const runner = Runner.create();
-    Runner.run(runner, engine);
+  let frame = 0;
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    balls.forEach((ball) => {
+      const { x, y } = ball.body.position;
+      ctx.beginPath();
+      ctx.arc(x, y, ball.radius * 1.22, 0, Math.PI * 2);
+      ctx.fillStyle = ball.color;
+      ctx.fill();
+    });
+    frame = requestAnimationFrame(draw);
+  };
+  frame = requestAnimationFrame(draw);
 
-    // Custom Canvas Render Loop
-    let animId: number;
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('pointermove', onMove);
+    Runner.stop(runner);
+    Engine.clear(engine);
+  };
+}
 
-      // Draw Tiles
-      tiles.forEach((t) => {
-        const { x, y } = t.body.position;
-        const angle = t.body.angle;
-        const w = colWidth * 0.72;
-        const h = 26;
+export const StatsSimulation: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const tileRefs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 769px)').matches);
+  const [visible, setVisible] = useState(false);
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-
-        // Tile body
-        ctx.fillStyle = '#1c1a22';
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -h / 2, w, h, 6);
-        ctx.fill();
-
-        // Glowing colored top border
-        ctx.strokeStyle = t.color;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Pattern icon
-        const img = images[t.pattern];
-        if (img && img.complete) {
-          ctx.drawImage(img, -w / 2 + 6, -h / 2 + 3, 20, 20);
-        }
-
-        ctx.restore();
-      });
-
-      animId = requestAnimationFrame(render);
-    };
-    render();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      Runner.stop(runner);
-      Engine.clear(engine);
-    };
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 769px)');
+    const onChange = () => setWide(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
   }, []);
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible(true);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stops: Array<() => void> = [];
+    if (wide && canvasRef.current) {
+      const stop = runPile(canvasRef.current, STATS, reduced);
+      if (stop) stops.push(stop);
+    }
+    if (!wide) {
+      tileRefs.current.forEach((canvas, index) => {
+        if (!canvas) return;
+        const stop = runPile(canvas, [STATS[index]], reduced);
+        if (stop) stops.push(stop);
+      });
+    }
+    return () => stops.forEach((stop) => stop());
+  }, [visible, wide]);
+
   return (
-    <section id="principles" ref={containerRef} className="stats-section" style={{ padding: '96px 32px', background: '#000000', color: '#fff' }}>
-      <ChapterPill label="Four principles" chapter="06" tone="dark" />
+    <section
+      id="principles"
+      ref={sectionRef}
+      className={`${s.stats} ${visible ? s.in : ''}`}
+      aria-label="Four principles"
+    >
+      <div className={s.backdrop} />
+      <svg className="stats-goo-def" aria-hidden="true">
+        <filter id="stats-goo">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -5" result="goo" />
+          <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        </filter>
+      </svg>
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto', textAlign: 'center' }}>
-        <h2 style={{ fontFamily: 'PP Pangaia, Georgia, serif', fontSize: 'clamp(40px, 6vw, 76px)', fontWeight: 300, textTransform: 'uppercase', margin: '24px 0 16px', lineHeight: 1.05 }}>
-          FOUR WAYS FORWARD.
-        </h2>
-        <p style={{ fontFamily: 'Switzer, sans-serif', fontSize: '16px', color: '#efe9f28c', maxWidth: '680px', margin: '0 auto 64px', lineHeight: 1.55 }}>
-          {SUBHEAD}
-        </p>
+      <div className={`${colontitleClasses.colontitle} ${colontitleClasses.dark}`}>
+        <span>Four principles</span>
+        <span>Chapter 06</span>
+      </div>
 
-        {/* 4 Stat Columns Header */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
-          {STATS.map((s) => (
-            <div key={s.key} style={{ textAlign: 'center', borderBottom: `2px solid ${s.color}`, paddingBottom: '12px' }}>
-              <p style={{ color: s.color, fontSize: '13px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {s.key} — {s.label}
-              </p>
-              <p style={{ color: '#efe9f266', fontSize: '12px' }}>{s.guild}</p>
+      <h2 className={s.head}>
+        <span className={s.headMask}>
+          <span className={s.headLine}>Every practice lands</span>
+        </span>
+        <span className={s.headMask}>
+          <span className={s.headLine}>somewhere.</span>
+        </span>
+      </h2>
+      <p className={s.body}>{BODY}</p>
+
+      <canvas ref={canvasRef} className={`${s.canvas} stats-balls stats-balls-desktop`} />
+
+      <div className={s.labels}>
+        {STATS.map((stat, index) => (
+          <div key={stat.label} className={s.label} style={{ left: `${4 + index * 24}%` }}>
+            <span className={s.labelName}>{stat.label}</span>
+            <span className={s.labelCount}>{stat.value}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className={s.grid}>
+        {STATS.map((stat, index) => (
+          <div key={stat.label} className={s.tile}>
+            <canvas
+              className="stats-tile-canvas stats-balls"
+              ref={(node) => {
+                tileRefs.current[index] = node;
+              }}
+            />
+            <div className={s.tileLabel}>
+              <span className={s.tileName}>{stat.label}</span>
+              <span className={s.tileCount}>{stat.value}</span>
             </div>
-          ))}
-        </div>
-
-        {/* 2D Physics Canvas */}
-        <div style={{ position: 'relative', height: '480px', width: '100%', background: '#0a090e', borderRadius: '20px', overflow: 'hidden', border: '1px solid #ffffff15' }}>
-          <canvas ref={canvasRef} style={{ width: '100%', height: '100%' }} />
-        </div>
+          </div>
+        ))}
       </div>
     </section>
   );
