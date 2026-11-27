@@ -78,11 +78,11 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onDone }) => {
         }}
       >
         <img
-          src="/loader-mark.svg"
+          src="/Fav.png"
           alt=""
-          width={48}
-          height={48}
-          style={{ marginBottom: '12px', opacity: 0.85 }}
+          width={512}
+          height={512}
+          style={{ width: '88px', height: '88px', objectFit: 'cover', borderRadius: '16px', marginBottom: '12px' }}
         />
         <span
           style={{
@@ -93,7 +93,7 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onDone }) => {
             fontWeight: 400,
           }}
         >
-          GRAIL
+          AARUCHUDAR
         </span>
       </div>
 

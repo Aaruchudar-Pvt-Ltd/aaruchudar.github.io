@@ -1,18 +1,57 @@
 import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { voiceClasses } from '../styles/classNames';
-import { ChapterPill } from './ChapterPill';
 
-const COL_L_WORDS = ['Tell', 'future', 'self'];
-const COL_R_WORDS = ['And', 'seekers', 'after'];
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const COL_L_WORDS = ['Smarter', 'humans', 'first'];
+const COL_R_WORDS = ['Not', 'just', 'machines'];
 
 const BODY_L =
-  "The quest fades by tomorrow. What you felt right after doing it doesn't. Say it out loud while it's fresh, thirty seconds or three minutes, and you've got it forever. It's how a thing you did becomes a thing you remember.";
+  'Technology is changing how we live and work. The mind deserves the same investment. Aaruchudar began from that belief.';
 
 const BODY_R =
-  "Before you start, hear what other people said about this one. After you're done, leave yours for whoever gets it next. Same quest, a hundred different nights. Yours will be the best one.";
+  'Every person can learn, adapt, and evolve. Through neuroscience and technology, we build ways to understand and develop human intelligence.';
 
 export const VoiceFeedback: React.FC = () => {
+  const holdRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useGSAP(
+    () => {
+      const hold = holdRef.current;
+      const section = sectionRef.current;
+      if (!hold || !section) return;
+
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set(section, { '--vreveal': 1, '--vsheet': 0 });
+      });
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          section,
+          { '--vreveal': 0, '--vsheet': 1 },
+          {
+            '--vreveal': 1,
+            '--vsheet': 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: hold,
+              start: 'top 80%',
+              end: 'top 20%',
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: holdRef }
+  );
 
   // Procedural botanical vine garden canvas animation
   useEffect(() => {
@@ -78,12 +117,12 @@ export const VoiceFeedback: React.FC = () => {
   }, []);
 
   return (
-    <section className={voiceClasses.voice}>
-      <ChapterPill
-        label="About Voice Feedback"
-        chapter="Chapter 04"
-        tone="light"
-      />
+    <div className="ch4-hold" ref={holdRef}>
+    <section id="founder" className={voiceClasses.voice} ref={sectionRef}>
+      <div className="ch4-labels" aria-hidden="true">
+        <span>Our founder</span>
+        <span>Chapter 04</span>
+      </div>
 
       {/* Head Row */}
       <div className={voiceClasses.headRow}>
@@ -99,14 +138,15 @@ export const VoiceFeedback: React.FC = () => {
         </div>
       </div>
 
-      {/* Phone Stage Mockup with Botanical Vine Garden */}
-      <div className={voiceClasses.phoneStage}>
+      <div className="ch4-phone">
+        <img src="/accept-phone.webp" alt="" width={643} height={1306} />
+        <div className="ch4-sheet">
         <div className={voiceClasses.modal}>
           <div className={voiceClasses.handle} />
 
-          <h3 className={voiceClasses.mHead}>What was that like?</h3>
+          <h3 className={voiceClasses.mHead}>Aashika Nethaji</h3>
           <p className={voiceClasses.mSub}>
-            Leave a voice for yourself and for others
+            Founder & CEO, Aaruchudar
           </p>
 
           <div className={voiceClasses.stage}>
@@ -123,14 +163,15 @@ export const VoiceFeedback: React.FC = () => {
           </div>
 
           <p className={voiceClasses.mCaption}>
-            You can make it longer, right?
+            A belief in what humanity can become.
           </p>
 
           <div className={voiceClasses.pills}>
-            <span className={voiceClasses.pill}>Easy</span>
-            <span className={voiceClasses.pill}>Medium</span>
-            <span className={voiceClasses.pill}>Hard</span>
+            <span className={voiceClasses.pill}>Mind</span>
+            <span className={voiceClasses.pill}>Research</span>
+            <span className={voiceClasses.pill}>Potential</span>
           </div>
+        </div>
         </div>
       </div>
 
@@ -144,5 +185,6 @@ export const VoiceFeedback: React.FC = () => {
         </div>
       </div>
     </section>
+    </div>
   );
 };

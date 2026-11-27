@@ -15,17 +15,24 @@ export const Navigation: React.FC<NavigationProps> = ({
       <button
         className={homeClasses.logoBtn}
         onClick={onScrollToTop}
-        aria-label="Grail — back to top"
+        aria-label="Aaruchudar — back to top"
       >
-        <img className={homeClasses.logo} src="/Logo.svg" alt="Grail" />
+        <img
+          className={homeClasses.logo}
+          src="/logo.png"
+          alt="Aaruchudar"
+          width={520}
+          height={581}
+          style={{ height: '48px', width: 'auto' }}
+        />
       </button>
 
       <p className={homeClasses.tagline}>
-        One real-world quest a day. Four stats that go up when you do things out in the world.
+        Neuroscience, research, and technology, brought together to develop human intelligence.
       </p>
 
       <button className={homeClasses.cta} onClick={onScrollToWaitlist}>
-        Join Waitlist
+        Our Vision
       </button>
     </nav>
   );

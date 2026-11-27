@@ -14,41 +14,41 @@ interface StatColumn {
 
 const STATS: StatColumn[] = [
   {
-    key: 'CHA',
-    label: 'Charisma',
-    guild: 'The Wind Shifters',
+    key: '01',
+    label: 'Understand',
+    guild: 'Explore the dimensions of intelligence.',
     color: '#f5b945',
     pattern: '/patterns/stats-bg-char.webp',
-    value: 88,
+    value: 1,
   },
   {
-    key: 'STR',
-    label: 'Strength',
-    guild: 'The Temperers of Steel',
+    key: '02',
+    label: 'Assess',
+    guild: 'See cognitive abilities with clarity.',
     color: '#ff6b4a',
     pattern: '/patterns/stats-bg-str.webp',
-    value: 52,
+    value: 2,
   },
   {
-    key: 'WIS',
-    label: 'Wisdom',
-    guild: 'The Keepers of Time',
+    key: '03',
+    label: 'Develop',
+    guild: 'Grow through activity and learning.',
     color: '#4ecb8a',
     pattern: '/patterns/stats-bg-wis.webp',
-    value: 64,
+    value: 3,
   },
   {
-    key: 'INT',
-    label: 'Intellect',
-    guild: 'The Brotherhood of Tale',
+    key: '04',
+    label: 'Evolve',
+    guild: 'Keep developing across a lifetime.',
     color: '#5b8def',
     pattern: '/patterns/stats-bg-int.webp',
-    value: 76,
+    value: 4,
   },
 ];
 
 const SUBHEAD =
-  "Point at the part of yourself you want to build, and the quests you take pile up there. Strength, intellect, charisma, wisdom. Some land exactly where you aimed. Some surprise you. Either way, it adds up into someone you weren't last month.";
+  'Four principles guide the work. Understand the mind, assess it with care, develop it through practice, and keep evolving.';
 
 export const StatsSimulation: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -175,12 +175,12 @@ export const StatsSimulation: React.FC = () => {
   }, []);
 
   return (
-    <section ref={containerRef} className="stats-section" style={{ padding: '96px 32px', background: '#000000', color: '#fff' }}>
-      <ChapterPill label="About Stats" chapter="Chapter 06" tone="dark" />
+    <section id="principles" ref={containerRef} className="stats-section" style={{ padding: '96px 32px', background: '#000000', color: '#fff' }}>
+      <ChapterPill label="Four principles" chapter="06" tone="dark" />
 
       <div style={{ maxWidth: '1200px', margin: '0 auto', textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'PP Pangaia, Georgia, serif', fontSize: 'clamp(40px, 6vw, 76px)', fontWeight: 300, textTransform: 'uppercase', margin: '24px 0 16px', lineHeight: 1.05 }}>
-          EVERY QUEST LANDS SOMEWHERE.
+          FOUR WAYS FORWARD.
         </h2>
         <p style={{ fontFamily: 'Switzer, sans-serif', fontSize: '16px', color: '#efe9f28c', maxWidth: '680px', margin: '0 auto 64px', lineHeight: 1.55 }}>
           {SUBHEAD}
@@ -191,7 +191,7 @@ export const StatsSimulation: React.FC = () => {
           {STATS.map((s) => (
             <div key={s.key} style={{ textAlign: 'center', borderBottom: `2px solid ${s.color}`, paddingBottom: '12px' }}>
               <p style={{ color: s.color, fontSize: '13px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '4px' }}>
-                {s.label} ({s.value})
+                {s.key} — {s.label}
               </p>
               <p style={{ color: '#efe9f266', fontSize: '12px' }}>{s.guild}</p>
             </div>

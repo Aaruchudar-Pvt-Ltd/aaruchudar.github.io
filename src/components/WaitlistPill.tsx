@@ -21,7 +21,7 @@ export const WaitlistPill: React.FC<WaitlistPillProps> = ({
     <button
       className={`${homeClasses.waitPill} ${homeClasses.waitPillOn} ${themeClass}`}
       onClick={onClick}
-      aria-label="Join Waitlist"
+      aria-label="Explore our products"
       style={{
         position: 'fixed',
         bottom: '24px',
@@ -38,11 +38,15 @@ export const WaitlistPill: React.FC<WaitlistPillProps> = ({
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
       }}
     >
-      <span className={homeClasses.pillMark} aria-hidden="true" style={{ width: '16px', height: '16px', display: 'inline-block' }}>
-        <img src="/grail-mark.svg" alt="" width={16} height={16} />
-      </span>
+      <img
+        src="/Fav.png"
+        alt=""
+        width={512}
+        height={512}
+        style={{ width: '28px', height: '28px', objectFit: 'cover', borderRadius: '8px', display: 'block' }}
+      />
       <span className={homeClasses.pillBtn} style={{ fontSize: '13px', fontWeight: 600 }}>
-        Join Waitlist
+        Our Products
       </span>
     </button>
   );

@@ -159,9 +159,8 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
         overflow: 'hidden',
       }}
     >
-      <h2 className="sr-only">Get in early</h2>
+      <h2 className="sr-only">Partner with Aaruchudar</h2>
 
-      {/* Volumetric Light Rays Canvas */}
       <canvas
         ref={canvasRef}
         style={{
@@ -175,7 +174,6 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
       />
 
       <div style={{ position: 'relative', zIndex: 5, width: '100%', maxWidth: '960px', margin: '0 auto' }}>
-        {/* Topbar Badge */}
         <div
           style={{
             display: 'flex',
@@ -188,28 +186,24 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
             marginBottom: '48px',
           }}
         >
-          <span>Get In Early</span>
-          <span>Chapter 08</span>
+          <span>Let’s build something meaningful</span>
+          <span>08</span>
         </div>
 
-        {/* Glowing Pink Tile with Grail Mark */}
         <div
+          id="partner"
           style={{
             width: '84px',
             height: '84px',
             borderRadius: '24px',
-            background: '#f0c4ff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            overflow: 'hidden',
             margin: '0 auto 36px',
             boxShadow: '0 0 60px rgba(240, 196, 255, 0.45)',
           }}
         >
-          <img src="/grail-mark.svg" alt="Grail" width={48} height={48} />
+          <img src="/Fav.png" alt="Aaruchudar" width={512} height={512} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         </div>
 
-        {/* Headline */}
         <h3
           style={{
             fontFamily: '"PP Pangaia", Georgia, serif',
@@ -221,150 +215,132 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal 
             color: '#fff',
           }}
         >
-          Stop meaning to. Start doing.
+          Start with collaboration.
         </h3>
 
-        {/* Pitch Subhead */}
         <p
           style={{
             fontFamily: 'Switzer, sans-serif',
             fontSize: '17px',
             color: '#efe9f28c',
-            maxWidth: '560px',
-            margin: '0 auto 48px',
+            maxWidth: '520px',
+            margin: '0 auto 28px',
             lineHeight: 1.55,
           }}
         >
-          We're still building Grail, and we're letting the first group in when it's ready.
-          Leave your email and you'll be near the front of the line.
+          Researchers, educators, institutions, and builders. Progress in human intelligence is a shared effort.
         </p>
 
-        {/* Waitlist Form */}
-        {status === 'done' ? (
-          <div style={{ padding: '32px 0' }}>
-            <p
-              style={{
-                fontFamily: '"PP Pangaia", Georgia, serif',
-                fontSize: '44px',
-                color: '#f0c4ff',
-                margin: '0 0 8px',
-              }}
-            >
-              You're in.
-            </p>
-            <p style={{ fontFamily: 'Switzer, sans-serif', color: '#888', fontSize: '15px' }}>
-              We'll email you when the gates open.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} style={{ margin: '0 auto 64px' }}>
-            <div style={{ position: 'relative', width: '100%', maxWidth: '520px', margin: '0 auto' }}>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  validateEmail(e.target.value);
-                }}
-                placeholder="YOUR EMAIL"
-                style={{
-                  width: '100%',
-                  background: 'transparent',
-                  border: 'none',
-                  borderBottom: '2px solid rgba(255, 255, 255, 0.4)',
-                  color: '#fff',
-                  fontFamily: '"PP Pangaia", Georgia, serif',
-                  fontSize: 'clamp(32px, 4.5vw, 56px)',
-                  fontWeight: 300,
-                  textAlign: 'center',
-                  textTransform: 'uppercase',
-                  padding: '12px 16px',
-                  outline: 'none',
-                  transition: 'border-color 0.2s ease',
-                }}
-                onFocus={(e) => (e.target.style.borderColor = '#f0c4ff')}
-                onBlur={(e) => (e.target.style.borderColor = 'rgba(255, 255, 255, 0.4)')}
-              />
-              {quipMessage && (
-                <p
-                  style={{
-                    color: '#f0c4ff',
-                    fontSize: '14px',
-                    fontFamily: 'Switzer, sans-serif',
-                    marginTop: '12px',
-                    textAlign: 'center',
-                  }}
-                >
-                  {quipMessage}
-                </p>
-              )}
-            </div>
-          </form>
-        )}
-
-        {/* Footer Links & Branding */}
-        <div
+        <ul
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
             flexWrap: 'wrap',
-            gap: '16px',
+            justifyContent: 'center',
+            gap: '8px',
+            listStyle: 'none',
+            margin: '0 auto 36px',
+            padding: 0,
+            maxWidth: '640px',
+          }}
+        >
+          {['Education', 'Research', 'Technology', 'Corporate', 'Strategic'].map((item) => (
+            <li
+              key={item}
+              style={{
+                border: '1px solid rgba(255,255,255,0.18)',
+                borderRadius: '999px',
+                padding: '8px 14px',
+                fontSize: '13px',
+                letterSpacing: '0.04em',
+                color: '#efe9f2',
+              }}
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '72px' }}>
+          <a
+            href="mailto:hi@aaruchudar.com?subject=Partnership"
+            style={{
+              color: '#1a1018',
+              background: '#f0c4ff',
+              borderRadius: '999px',
+              padding: '14px 22px',
+              fontWeight: 600,
+              textDecoration: 'none',
+              fontSize: '15px',
+            }}
+          >
+            Partner With Us
+          </a>
+          <a
+            href="mailto:hi@aaruchudar.com?subject=Schedule%20a%20Meeting"
+            style={{
+              color: '#fff',
+              background: 'transparent',
+              border: '1px solid rgba(255,255,255,0.35)',
+              borderRadius: '999px',
+              padding: '14px 22px',
+              fontWeight: 600,
+              textDecoration: 'none',
+              fontSize: '15px',
+            }}
+          >
+            Schedule a Meeting
+          </a>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: '28px',
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
             paddingTop: '32px',
-            fontSize: '13px',
-            color: '#efe9f28c',
+            textAlign: 'left',
+            fontSize: '14px',
+            color: '#efe9f2',
             fontFamily: 'Switzer, sans-serif',
           }}
         >
           <div>
-            <a
-              href="https://denormalized.co/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: 'inherit', textDecoration: 'none' }}
-            >
-              Made by Denormalized
-            </a>
-            {' · '}
-            <a href="mailto:grail@denormalized.co" style={{ color: 'inherit', textDecoration: 'none' }}>
-              grail@denormalized.co
-            </a>
+            <p style={{ margin: '0 0 12px', letterSpacing: '0.14em', fontSize: '12px', color: '#ffcdff' }}>AARUCHUDAR</p>
+            <p style={{ margin: 0, color: '#efe9f28c', lineHeight: 1.5 }}>
+              Igniting the Intelligence Within. Exploring the science of human intelligence.
+            </p>
           </div>
-
-          <div style={{ display: 'flex', gap: '24px' }}>
-            <button
-              type="button"
-              onClick={() => onNavigateLegal('privacy')}
-              style={{
-                color: '#efe9f28c',
-                cursor: 'pointer',
-                background: 'none',
-                border: 'none',
-                font: 'inherit',
-                padding: 0,
-              }}
-            >
-              Privacy
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateLegal('terms')}
-              style={{
-                color: '#efe9f28c',
-                cursor: 'pointer',
-                background: 'none',
-                border: 'none',
-                font: 'inherit',
-                padding: 0,
-              }}
-            >
-              Terms
-            </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>EXPLORE</span>
+            <a href="#top" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
+            <a href="#why" style={{ color: 'inherit', textDecoration: 'none' }}>About Us</a>
+            <a href="#products" style={{ color: 'inherit', textDecoration: 'none' }}>Our Products</a>
+            <a href="#journey" style={{ color: 'inherit', textDecoration: 'none' }}>Blogs & Insights</a>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>CONNECT</span>
+            <a href="mailto:hi@aaruchudar.com" style={{ color: 'inherit', textDecoration: 'none' }}>Contact Us</a>
+            <a href="#partner" style={{ color: 'inherit', textDecoration: 'none' }}>Partner With Us</a>
+            <a href="https://www.linkedin.com/company/aaruchudar" style={{ color: 'inherit', textDecoration: 'none' }}>LinkedIn</a>
+            <a href="https://www.instagram.com/aaruchudar" style={{ color: 'inherit', textDecoration: 'none' }}>Instagram</a>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <a href="mailto:hi@aaruchudar.com" style={{ color: 'inherit', textDecoration: 'none' }}>hi@aaruchudar.com</a>
+            <span style={{ color: '#efe9f28c' }}>© 2026 Aaruchudar. All rights reserved.</span>
+            <span>
+              <button type="button" onClick={() => onNavigateLegal('privacy')} style={{ color: 'inherit', background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}>
+                Privacy Policy
+              </button>
+              {' | '}
+              <button type="button" onClick={() => onNavigateLegal('terms')} style={{ color: 'inherit', background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}>
+                Terms & Conditions
+              </button>
+            </span>
           </div>
         </div>
       </div>
+
     </footer>
   );
 };

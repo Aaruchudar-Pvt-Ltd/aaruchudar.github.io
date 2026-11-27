@@ -3,18 +3,18 @@ import { guildsClasses } from '../styles/classNames';
 import { ChapterPill } from './ChapterPill';
 
 const GUILDS_LIST = [
-  { pattern: '/patterns/tempers.webp', name: 'The Temperers of Steel' },
-  { pattern: '/patterns/brotherhood-of-tale.webp', name: 'The Brotherhood of Tale' },
-  { pattern: '/patterns/keepers-of-time.webp', name: 'The Keepers of Time' },
-  { pattern: '/patterns/seeker-of-forsaken.webp', name: 'The Seekers of Forsaken' },
-  { pattern: '/patterns/wind-shifters.webp', name: 'The Wind Shifters' },
+  { pattern: '/patterns/tempers.webp', name: 'Research' },
+  { pattern: '/patterns/brotherhood-of-tale.webp', name: 'Technology' },
+  { pattern: '/patterns/keepers-of-time.webp', name: 'Learning' },
+  { pattern: '/patterns/seeker-of-forsaken.webp', name: 'Insight' },
+  { pattern: '/patterns/wind-shifters.webp', name: 'Potential' },
 ];
 
 const SPOKES_COUNT = 10;
-const KICKER = 'Join a guild. Or start one.';
-const SUBHEAD = 'A guild is a corner of Grail built around one thing.';
+const KICKER = 'A new perspective';
+const SUBHEAD = 'Lumivex extends the ecosystem through technology and research.';
 const BODY_TEXT =
-  "Getting strong. Getting out more. Slowing down. Making stuff. Join the ones that fit the life you want, and that's where your daily quests start coming from. Or make your own, for your city, your crew, whatever you're into, and pull others in. Nobody's ranked. You just get to see you're not the only one out here.";
+  'New ways to explore human potential, built alongside Ri-Aura. Research, tools, and ideas that keep the work moving.';
 
 export const GuildsWheel: React.FC = () => {
   const [rotation, setRotation] = useState(0);
@@ -46,6 +46,7 @@ export const GuildsWheel: React.FC = () => {
 
   return (
     <section
+      id="lumivex"
       className={guildsClasses.guilds}
       style={{
         background: '#ffffff',
@@ -58,7 +59,7 @@ export const GuildsWheel: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      <ChapterPill label="About Guilds" chapter="Chapter 07" tone="light" />
+      <ChapterPill label="Lumivex" chapter="07" tone="light" />
 
       {/* Rotating Wheel of Heraldic Crests */}
       <div
@@ -143,7 +144,7 @@ export const GuildsWheel: React.FC = () => {
             margin: 0,
           }}
         >
-          Pick your guilds. They define your quests
+          Lumivex
         </h2>
       </div>
 
@@ -172,6 +173,23 @@ export const GuildsWheel: React.FC = () => {
         >
           {BODY_TEXT}
         </p>
+        <a
+          href="mailto:hi@aaruchudar.com?subject=Lumivex"
+          style={{
+            display: 'inline-flex',
+            marginTop: '28px',
+            color: '#1a1018',
+            background: '#f0c4ff',
+            borderRadius: '999px',
+            padding: '12px 22px',
+            fontFamily: 'Switzer, sans-serif',
+            fontSize: '15px',
+            fontWeight: 600,
+            textDecoration: 'none',
+          }}
+        >
+          Discover Lumivex
+        </a>
       </div>
     </section>
   );

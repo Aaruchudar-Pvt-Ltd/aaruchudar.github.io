@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { homeClasses } from '../styles/classNames';
 import { PageLoader } from '../components/PageLoader';
 import { Hero } from '../components/Hero';
@@ -13,18 +15,20 @@ import { GuildsWheel } from '../components/GuildsWheel';
 import { WaitlistFooter } from '../components/WaitlistFooter';
 import { WaitlistPill } from '../components/WaitlistPill';
 
+gsap.registerPlugin(ScrollTrigger);
+
 interface HomePageProps {
   onNavigateLegal: (page: 'privacy' | 'terms') => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [pillTheme, setPillTheme] = useState<'dark' | 'light' | 'pink'>('dark');
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Initialize Lenis Smooth Scrolling
   useEffect(() => {
+    document.title = 'Aaruchudar — Igniting the Intelligence Within.';
+
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -35,20 +39,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
 
     const handleScroll = (e: { scroll: number; limit: number; progress: number }) => {
       setScrollProgress(e.progress);
+      ScrollTrigger.update();
 
-      // Dynamically calculate pill theme depending on the current scroll position
       const scrollY = window.scrollY;
       const totalH = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = scrollY / (totalH || 1);
 
-      // Section ranges:
-      // ~0.0 - 0.2: Hero & Problem (Dark)
-      // ~0.2 - 0.4: Timer (Pink / Light)
-      // ~0.4 - 0.6: Journey (Light)
-      // ~0.6 - 0.7: Voice Feedback (Pink)
-      // ~0.7 - 0.85: Totems & Stats (Dark)
-      // ~0.85 - 0.95: Guilds (Light)
-      // ~0.95 - 1.0: Waitlist / Footer (Pink / Dark)
       if (ratio > 0.38 && ratio < 0.6) {
         setPillTheme('light');
       } else if (ratio >= 0.2 && ratio <= 0.38) {
@@ -64,35 +60,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
 
     lenis.on('scroll', handleScroll);
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const reqId = requestAnimationFrame(raf);
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      gsap.ticker.remove(onTick);
       lenis.destroy();
     };
   }, []);
 
-  const handleScrollToTop = () => {
-    lenisRef.current?.scrollTo(0, { duration: 1.4 });
-  };
-
-  const handleScrollToWaitlist = () => {
-    lenisRef.current?.scrollTo(document.documentElement.scrollHeight, { duration: 1.8 });
+  const scrollTo = (target: string | number) => {
+    lenisRef.current?.scrollTo(target, { duration: 1.4 });
   };
 
   return (
     <div className={`home-root ${homeClasses.page}`}>
-      {/* 3D Codex Page Loader */}
-      <PageLoader onDone={() => setIsLoaded(true)} />
+      <PageLoader onDone={() => ScrollTrigger.refresh()} />
 
-      {/* Main Content Sections */}
       <Hero
-        onScrollToTop={handleScrollToTop}
-        onScrollToWaitlist={handleScrollToWaitlist}
+        onScrollToTop={() => scrollTo(0)}
+        onScrollToWaitlist={() => scrollTo('#why')}
         scrollProgress={scrollProgress}
       />
 
@@ -112,8 +102,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateLegal }) => {
 
       <WaitlistFooter onNavigateLegal={onNavigateLegal} />
 
-      {/* Floating Join Waitlist Pill */}
-      <WaitlistPill theme={pillTheme} onClick={handleScrollToWaitlist} />
+      <WaitlistPill theme={pillTheme} onClick={() => scrollTo('#products')} />
     </div>
   );
 };
