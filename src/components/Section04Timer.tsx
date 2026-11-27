@@ -6,9 +6,9 @@ import { useGSAP } from '@gsap/react';
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const LEAD =
-  'Human intelligence is more than a single score. It is how we understand, learn, and meet the world.';
+  'A mind is not one number, exam, or test. It is how we learn, reason, create, and respond.';
 const PARA =
-  'Aaruchudar brings neuroscience, cognitive research, and technology together to explore that potential, and to support it across a lifetime.';
+  'We look at those abilities, what shapes them, and how they change with experience. No single measure can hold all of it.';
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -40,35 +40,21 @@ function WaveMarquee() {
 function QuestCard() {
   return (
     <article className="acc-qcard">
-      <span className="acc-qshield" aria-hidden="true" />
-      <p className="acc-qguild">Understand</p>
-      <h3>Look at how you think, without reducing it to a number.</h3>
-      <p>A clear read of focus, memory, and the way you decide.</p>
+      <span className="acc-qshield" aria-hidden="true">
+        <img src="/iq-shield.webp" alt="" width={512} height={512} />
+      </span>
+      <p className="acc-qguild">Beyond</p>
+      <h3>Intelligence is more than a single score.</h3>
+      <p>Abilities connect: how we interpret, learn, decide, and create.</p>
     </article>
   );
 }
 
 function Crest() {
   return (
-    <svg className="acc-crest" viewBox="0 0 74 74" aria-hidden="true">
-      <defs>
-        <pattern id="acc-crest-pat" width="12" height="12" patternUnits="userSpaceOnUse">
-          <rect width="12" height="12" fill="#f2c14e" />
-          <rect width="6" height="6" fill="#e23b2f" />
-          <rect x="6" y="6" width="6" height="6" fill="#e23b2f" />
-        </pattern>
-      </defs>
-      <path
-        d="M0 2C0 0.9 0.9 0 2 0H72C73.1 0 74 0.9 74 2V56.3C74 61.3 70.5 65.8 65.6 67L39.6 73.4C37.9 73.8 36.1 73.8 34.4 73.4L8.4 67C3.5 65.8 0 61.3 0 56.3V2Z"
-        fill="url(#acc-crest-pat)"
-      />
-      <path
-        d="M37 16l8 5v8c0 7-4.2 12.4-8 14.6-3.8-2.2-8-7.6-8-14.6v-8l8-5z"
-        fill="#7a1c16"
-      />
-      <path d="M37 22v16" stroke="#f6d56a" strokeWidth="2" />
-      <path d="M31 28h12" stroke="#f6d56a" strokeWidth="2" />
-    </svg>
+    <span className="acc-crest" aria-hidden="true">
+      <img src="/crest-brain.webp" alt="" width={768} height={768} />
+    </span>
   );
 }
 
@@ -188,14 +174,9 @@ export const Section04Timer: React.FC = () => {
         </svg>
 
         <div className="acc-inked" ref={inkedRef}>
-          <div className="acc-labels" aria-hidden="true">
-            <span>Our approach</span>
-            <span>Chapter 02</span>
-          </div>
-
           <h2 className="acc-head">
             <span className="acc-line">Beyond a score.</span>
-            <span className="acc-line acc-line-2">Towards growth.</span>
+            <span className="acc-line acc-line-2">Not one number.</span>
           </h2>
 
           <WaveMarquee />

@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { colontitleClasses, statsClasses as s } from '../styles/classNames';
+import { statsClasses as s } from '../styles/classNames';
 
 const STATS = [
-  { label: 'Understand', value: 28 },
-  { label: 'Assess', value: 44 },
-  { label: 'Develop', value: 88 },
-  { label: 'Evolve', value: 28 },
+  { label: 'Analytical thinking', value: '7 in 10' },
+  { label: 'Skills changing', value: '39%' },
+  { label: 'Class distraction', value: '28%' },
+  { label: 'Score gap', value: '15 pts' },
 ];
 
 const BODY =
-  'Understand, assess, develop, evolve. Each practice belongs to one of those four, and together they add up into someone you were not last month.';
+  'Signals, not a verdict. WEF employers name analytical thinking as essential and expect 39% of core skills to shift by 2030. OECD PISA links classroom device distraction with a 15-point maths association — a link, not a cause.';
 
 export const StatsSimulation: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -33,31 +33,35 @@ export const StatsSimulation: React.FC = () => {
       id="principles"
       ref={sectionRef}
       className={`${s.stats} ${visible ? s.in : ''}`}
-      aria-label="Four principles"
+      aria-label="A few signals worth examining"
     >
       <div className={s.backdrop} />
 
-      <div className={`${colontitleClasses.colontitle} ${colontitleClasses.dark}`}>
-        <span>Four principles</span>
-        <span>Chapter 06</span>
-      </div>
-
       <h2 className={s.head}>
         <span className={s.headMask}>
-          <span className={s.headLine}>Every practice lands</span>
+          <span className={s.headLine}>A few signals</span>
         </span>
         <span className={s.headMask}>
-          <span className={s.headLine}>somewhere.</span>
+          <span className={s.headLine}>worth a look.</span>
         </span>
       </h2>
       <p className={s.body}>{BODY}</p>
 
       <div className={s.labels}>
         {STATS.map((stat, index) => (
-          <div key={stat.label} className={s.label} style={{ left: `${4 + index * 24}%` }}>
-            <span className={s.labelName}>{stat.label}</span>
-            <span className={s.labelCount}>{stat.value}</span>
-          </div>
+          <React.Fragment key={stat.label}>
+            {index > 0 && (
+              <span
+                className="signal-rule"
+                style={{ left: `calc(${16 + (index - 1) * 24}% + 70px)` }}
+                aria-hidden="true"
+              />
+            )}
+            <div className={s.label} style={{ left: `${4 + index * 24}%` }}>
+              <span className={s.labelName}>{stat.label}</span>
+              <span className={s.labelCount}>{stat.value}</span>
+            </div>
+          </React.Fragment>
         ))}
       </div>
 

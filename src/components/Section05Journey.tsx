@@ -1,48 +1,84 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { homeClasses } from '../styles/classNames';
-import { ChapterPill } from './ChapterPill';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const CREST_FRAMES = [
+  '/journey/iq-brain.webp',
+  '/journey/eq-heart.webp',
+  '/journey/iq-logic.webp',
+  '/journey/eq-empathy.webp',
+  '/journey/iq-insight.webp',
+];
+
+function LifetimeCrest() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    CREST_FRAMES.forEach((src) => {
+      const preload = new Image();
+      preload.src = src;
+    });
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (media.matches) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % CREST_FRAMES.length);
+    }, 1500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <img
+      key={index}
+      className="s5-crest-frame"
+      src={CREST_FRAMES[index]}
+      alt=""
+      width={768}
+      height={768}
+      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }}
+    />
+  );
+}
 
 const STAGES = [
   {
     stage: 'The beginning',
     age: '0–2 years',
-    desc: 'Sensory exploration, recognition, and the first forms of learning.',
-    image: '/brains/01.jpg',
+    desc: 'Early development: sensation, recognition, and the first learning.',
+    image: '/brains/stage-01.webp?v=2',
   },
   {
     stage: 'The discovery',
     age: '3–12 years',
-    desc: 'Curiosity drives language, memory, imagination, and problem-solving.',
-    image: '/brains/02.jpg',
+    desc: 'Childhood: language, memory, imagination, and problem-solving.',
+    image: '/brains/stage-02.webp?v=3',
   },
   {
     stage: 'The transformation',
     age: '13–19 years',
-    desc: 'Cognitive and emotional growth shape identity and decisions.',
-    image: '/brains/03.jpg',
+    desc: 'Adolescence: cognition and emotion shape identity and decisions.',
+    image: '/brains/stage-03.webp?v=3',
   },
   {
     stage: 'The exploration',
     age: '20–35 years',
-    desc: 'Experience strengthens reasoning, adaptability, and learning.',
-    image: '/brains/04.jpg',
+    desc: 'Adulthood: experience strengthens reasoning and adaptability.',
+    image: '/brains/stage-04.webp?v=2',
   },
   {
     stage: 'The experience',
     age: '36–59 years',
-    desc: 'Knowledge becomes expertise, reflection, and complex thought.',
-    image: '/brains/05.jpg',
+    desc: 'Later work and life turn knowledge into judgement.',
+    image: '/brains/stage-05.webp?v=2',
   },
   {
     stage: 'The wisdom',
     age: '60+ years',
-    desc: 'Perspective and lifelong learning continue to matter.',
-    image: '/brains/06.jpg',
+    desc: 'Ageing: learning, health, and connection still shape the mind.',
+    image: '/brains/stage-06.webp?v=2',
   },
 ];
 
@@ -92,8 +128,6 @@ export const Section05Journey: React.FC = () => {
       className={homeClasses.section5}
       style={{ color: '#000000' }}
     >
-      <ChapterPill label="A lifetime of evolution" chapter="03" tone="light" />
-
       <div className={homeClasses.s5inner} style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <h2
           className={`${homeClasses.s5head} ${homeClasses.s5in}`}
@@ -107,7 +141,7 @@ export const Section05Journey: React.FC = () => {
           }}
         >
           <span className={homeClasses.s5headLine} style={{ display: 'block' }}>
-            Intelligence is a{' '}
+            The mind across a{' '}
             <span
               className={homeClasses.s5questWrap}
               style={{ display: 'inline-flex', alignItems: 'center' }}
@@ -125,18 +159,12 @@ export const Section05Journey: React.FC = () => {
                   overflow: 'hidden',
                 }}
               >
-                <img
-                  src="/brains/04.jpg"
-                  alt=""
-                  width={160}
-                  height={120}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
+                <LifetimeCrest />
               </span>
             </span>
           </span>
           <span className={homeClasses.s5headLine} style={{ display: 'block' }}>
-            lifelong journey.
+            lifetime.
           </span>
         </h2>
 
@@ -150,7 +178,7 @@ export const Section05Journey: React.FC = () => {
             marginBottom: '48px',
           }}
         >
-          From the earliest sensations to late-life wisdom, the mind keeps learning, adapting, and evolving.
+          Development does not end with school. Biology, experience, and environment keep shaping cognition from early life through ageing.
         </p>
 
         <div className={homeClasses.s5list}>
@@ -206,10 +234,9 @@ export const Section05Journey: React.FC = () => {
                   height={480}
                   loading="lazy"
                   style={{
-                    objectFit: 'cover',
-                    borderRadius: '8px',
+                    objectFit: 'contain',
                     display: 'block',
-                    background: '#1a1a1a',
+                    background: 'transparent',
                   }}
                 />
 
@@ -241,7 +268,7 @@ export const Section05Journey: React.FC = () => {
             margin: '48px 0 0',
           }}
         >
-          Your intelligence is not defined by where you begin. It is shaped by how you learn, adapt, and grow.
+          The mind keeps adapting through biology, experience, learning, and the life around it.
         </p>
       </div>
     </section>

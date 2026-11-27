@@ -7,44 +7,45 @@ interface HeroProps {
   scrollProgress: number;
 }
 
-const HEADLINE_TEXT = 'Unlock the mind';
-const HEADLINE_LABEL = "Intelligence is our greatest potential. Let's unlock it.";
+const HEADLINE_TEXT = 'The future is changing.';
+const HEADLINE_LABEL =
+  'The future is changing. Understanding the human mind matters more than ever.';
 
 const QUESTS = [
   {
-    guild: 'Understand',
-    prompt: 'Explore how attention, memory, and reason fit together.',
-    body: 'The mind is more than one score. Start by seeing its parts.',
+    guild: 'Think',
+    prompt: 'How do we think, learn, remember, and adapt?',
+    body: 'The mind is still one of the least understood parts of being human.',
     plus: '+4',
   },
   {
-    guild: 'Assess',
-    prompt: 'Look at how you think, without reducing it to a number.',
-    body: 'A clear read of focus, memory, and the way you decide.',
+    guild: 'Beyond',
+    prompt: 'Intelligence is more than a single score.',
+    body: 'It is how we learn, reason, create, and respond.',
     plus: '+6',
   },
   {
-    guild: 'Develop',
-    prompt: 'Practice the abilities you want to keep.',
-    body: 'Short activities for focus, memory, and problem-solving.',
+    guild: 'Now',
+    prompt: 'Human capability is changing with the world.',
+    body: 'Judgement and continuous learning matter alongside new tools.',
     plus: '+8',
   },
   {
-    guild: 'Ri-Aura',
-    prompt: 'Understand your mind. Explore your potential.',
-    body: 'Assessment, activity, and insight in one experience.',
+    guild: 'Riaura',
+    prompt: 'The product and experience side of the ecosystem.',
+    body: 'Assessment, neurotechnology, labs, and related experiences.',
     plus: '+12',
   },
   {
     guild: 'Lumivex',
-    prompt: 'A new perspective on human intelligence.',
-    body: 'Research and technology, pointed at human potential.',
+    prompt: 'The research side of human cognition.',
+    body: 'Neuroscience, plasticity, and research-led questions.',
     plus: '+5',
   },
   {
-    guild: 'Evolve',
-    prompt: 'Intelligence changes across a lifetime. So can you.',
-    body: 'Growth does not stop when school does.',
+    guild: 'Life',
+    prompt: 'The mind keeps adapting across a lifetime.',
+    body: 'From early development through adulthood and ageing.',
     plus: '+9',
   },
   {
@@ -444,11 +445,11 @@ export const Hero: React.FC<HeroProps> = ({
       {/* Top Navigation */}
       <nav className={homeClasses.nav}>
         <p className={homeClasses.tagline}>
-          Neuroscience, research, and technology, brought together to develop human intelligence.
+          Understanding the human mind matters more than ever.
         </p>
 
         <button className={homeClasses.cta} onClick={onScrollToWaitlist}>
-          Our Vision
+          Why it matters
         </button>
       </nav>
 

@@ -66,6 +66,15 @@ export const HomePage: React.FC<HomePageProps> = ({
 
     lenis.on('scroll', handleScroll);
 
+    const scrollToHash = (nextHash: string) => {
+      lenis.scrollTo(!nextHash || nextHash === '#top' ? 0 : nextHash, { duration: 1.2 });
+    };
+    const onHomeNav = (event: Event) => {
+      scrollToHash((event as CustomEvent<string>).detail);
+    };
+    window.addEventListener('home-nav', onHomeNav);
+    if (window.location.hash) scrollToHash(window.location.hash);
+
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
@@ -82,6 +91,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     return () => {
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('home-nav', onHomeNav);
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };

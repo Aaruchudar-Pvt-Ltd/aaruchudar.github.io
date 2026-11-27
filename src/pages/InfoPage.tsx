@@ -12,7 +12,7 @@ interface InfoPageProps {
 
 const PAGES: Record<InfoPageProps['page'], { title: string; lede: string; blocks: InfoBlock[] }> = {
   about: {
-    title: 'About us',
+    title: 'About Aaruchudar',
     lede: 'Aaruchudar exists so human intelligence gets the same attention we give our tools.',
     blocks: [
       {
@@ -64,7 +64,7 @@ const PAGES: Record<InfoPageProps['page'], { title: string; lede: string; blocks
     ],
   },
   blogs: {
-    title: 'Blogs',
+    title: 'Perspectives & Insights',
     lede: 'Notes on attention, memory, and the way a mind keeps changing.',
     blocks: [
       {
@@ -106,7 +106,7 @@ const PAGES: Record<InfoPageProps['page'], { title: string; lede: string; blocks
     ],
   },
   contact: {
-    title: 'Contact us',
+    title: 'Meet Us',
     lede: 'Partnerships, product questions, and everything else start with a note.',
     blocks: [
       {

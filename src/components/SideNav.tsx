@@ -1,15 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-export type SideNavId = 'about' | 'products' | 'blogs' | 'careers' | 'contact';
+export type SideNavId =
+  | 'home'
+  | 'about'
+  | 'why'
+  | 'ecosystem'
+  | 'perspectives'
+  | 'community'
+  | 'careers'
+  | 'meet';
 export type SideNavTheme = 'dark' | 'light' | 'pink';
 
 const LINKS: { id: SideNavId; label: string }[] = [
-  { id: 'about', label: 'About us' },
-  { id: 'products', label: 'Products' },
-  { id: 'blogs', label: 'Blogs' },
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About Aaruchudar' },
+  { id: 'why', label: 'Why Human Intelligence' },
+  { id: 'ecosystem', label: 'Our Ecosystem' },
+  { id: 'perspectives', label: 'Perspectives & Insights' },
+  { id: 'community', label: 'Community' },
   { id: 'careers', label: 'Careers' },
-  { id: 'contact', label: 'Contact us' },
+  { id: 'meet', label: 'Meet Us' },
 ];
 
 interface SideNavProps {

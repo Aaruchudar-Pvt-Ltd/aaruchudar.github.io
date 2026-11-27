@@ -40,9 +40,52 @@
 ._nav_bwga5_415 {
   z-index: 5;
 }
+.site-logo {
+  position: fixed;
+  z-index: 45;
+  top: max(26px, env(safe-area-inset-top, 0px));
+  left: 40px;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.site-logo img {
+  display: block;
+  height: 52px;
+  width: auto;
+}
+.site-logo.is-light img,
+.site-logo.is-pink img {
+  filter: brightness(0);
+}
+._colontitle_1ghgf_1 {
+  left: 108px;
+}
+.ch4-labels {
+  left: 108px;
+}
 @media (min-width: 769px) {
+  ._nav_bwga5_415 {
+    grid-template-columns: minmax(72px, 1fr) auto minmax(72px, 1fr);
+  }
   ._nav_bwga5_415 ._tagline_bwga5_440 { grid-column: 2; }
   ._nav_bwga5_415 ._cta_bwga5_449 { grid-column: 3; }
+}
+@media (max-width: 768px) {
+  .site-logo {
+    top: max(14px, env(safe-area-inset-top, 0px));
+    left: 16px;
+  }
+  .site-logo img { height: 40px; }
+  ._nav_bwga5_415 {
+    padding-top: max(64px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+  }
+  ._colontitle_1ghgf_1,
+  .ch4-labels {
+    left: 68px;
+  }
 }
 
 
@@ -234,12 +277,12 @@
 .acc-brain {
   position: absolute;
   z-index: 3;
-  top: 16vh;
+  top: 50%;
   left: 50%;
   width: min(540px, 46vw, 58vh);
   aspect-ratio: 1520 / 1264;
   opacity: var(--brain);
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 .acc-brain-img {
@@ -307,7 +350,27 @@
 .acc-crest {
   width: 190px;
   height: 190px;
+  display: block;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
+  -webkit-mask: url(/guild-crest.svg) center / 100% 100% no-repeat;
+  mask: url(/guild-crest.svg) center / 100% 100% no-repeat;
+}
+@keyframes s5-crest-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.s5-crest-frame {
+  animation: s5-crest-in 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s5-crest-frame { animation: none; }
+}
+.acc-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 .acc-qcard {
   width: 100%;
@@ -323,11 +386,18 @@
   flex-direction: column;
 }
 .acc-qshield {
-  width: 46px;
-  height: 50px;
+  width: 72px;
+  height: 78px;
   margin-bottom: 14px;
-  background: linear-gradient(160deg, #7d3d86, #c9a24a);
+  overflow: hidden;
   clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+}
+.acc-qshield img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
 }
 .acc-qguild {
   margin: 0 0 8px;
@@ -352,7 +422,7 @@
   .acc-head { top: 11vh; font-size: clamp(30px, 8.4vw, 42px); padding: 0 16px; }
   .acc-marquee { top: 26vh; gap: 0.4em; }
   .acc-marquee-copy { font-size: clamp(56px, 16vw, 96px); }
-  .acc-brain { top: 18vh; width: min(88vw, 54vh); }
+  .acc-brain { width: min(88vw, 54vh); }
   .acc-foot {
     left: 16px;
     right: 16px;
@@ -411,7 +481,7 @@
   position: absolute;
   z-index: 4;
   top: 28px;
-  left: 40px;
+  left: 108px;
   right: 40px;
   display: flex;
   justify-content: space-between;
@@ -420,32 +490,34 @@
   color: #1a1018;
   pointer-events: none;
 }
-.ch4-phone {
+.ch4-marks {
   position: absolute;
   z-index: 2;
-  top: 14vh;
+  top: 50%;
   left: 50%;
-  height: 68vh;
-  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.4vw, 36px);
+  transform: translate(-50%, -54%);
   pointer-events: none;
 }
-.ch4-phone img {
-  height: 100%;
-  width: auto;
-  display: block;
-}
-.ch4-sheet {
-  position: absolute;
-  top: 10%;
-  left: 8.5%;
-  right: 8.5%;
-  bottom: 20%;
+.ch4-mark {
+  width: min(250px, 17vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
-  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f3ec;
+  box-shadow: 0 16px 36px rgba(40, 10, 40, 0.14);
 }
-#founder .ch4-sheet ._modal_bknov_100 {
-  height: 100%;
-  border-radius: 18px 18px 24px 24px;
+.ch4-mark img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  display: block;
 }
 .ch5-hold {
   position: relative;
@@ -477,8 +549,17 @@
     --vreveal: 1;
     --vsheet: 0;
   }
-  .ch4-labels { left: 16px; right: 16px; top: 18px; }
-  .ch4-phone { position: relative; top: auto; left: auto; height: 52vh; margin: 24px auto 0; transform: none; }
+  .ch4-labels { left: 68px; right: 16px; top: 18px; }
+  .ch4-marks {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    margin: 28px auto 8px;
+    transform: none;
+    gap: 16px;
+  }
+  .ch4-mark { width: min(168px, 42vw); }
   .ch5-hold { height: 180vh; margin-top: 0; }
   #principles { margin-top: -80vh; border-radius: 24px 24px 0 0; }
 }
@@ -495,10 +576,23 @@
     radial-gradient(ellipse 46% 58% at 58% 44%, rgba(96, 64, 46, 0.5) 0%, rgba(28, 16, 12, 0.15) 48%, transparent 72%),
     radial-gradient(ellipse 90% 88% at 50% 46%, #1c1512 0%, #070605 70%);
 }
-#products .totem-brain {
-  width: 100%;
-  height: 100%;
-  display: block;
+#products .totem-view {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  height: auto;
+  width: min(780px, 56vw);
+  max-height: 52vh;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+#products ._title_1pamk_227 {
+  font-size: clamp(22px, 2.4vw, 34px);
+}
+#products ._number_1pamk_185 {
+  font-size: clamp(26px, 3.6vw, 48px);
 }
 @media (min-width: 769px) {
   #products ._nameBack_1pamk_14 {
@@ -513,9 +607,22 @@
     transform: translateY(-52px);
   }
 }
-@media (pointer: fine) {
-  #products .totem-stage { pointer-events: auto; cursor: grab; }
-  #products .totem-stage:active { cursor: grabbing; }
+@media (max-width: 768px) {
+  #products .totem-view {
+    width: min(88vw, 420px);
+    max-height: 34vh;
+    top: 42%;
+  }
+  #products ._title_1pamk_227 {
+    font-size: clamp(20px, 5.6vw, 26px);
+  }
+  #products ._number_1pamk_185 {
+    font-size: clamp(22px, 7vw, 30px);
+  }
+}
+.totem-nav {
+  display: flex;
+  gap: 10px;
 }
 .totem-next {
   width: 46px;
@@ -564,6 +671,21 @@
   top: auto;
   bottom: 22vh;
 }
+#principles .signal-rule {
+  position: absolute;
+  bottom: calc(22vh - 6px);
+  width: 1px;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 769px) and (max-width: 1000px) {
+  #principles .signal-rule { margin-left: -12px; }
+}
+#principles._in_10nox_92 .signal-rule {
+  animation: 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards _statsFade_10nox_1;
+}
 @media (min-width: 769px) {
   #principles ._grid_10nox_203 { display: none; }
 }
@@ -571,14 +693,56 @@
   #principles ._labels_10nox_120 { display: none; }
 }
 
-/* Chapter 07: shield cards travel around the circle. */
+/* The Lumivex wheel is one full screen, with the whole ring inside it. */
 #lumivex {
   --spin: 0deg;
+  --crest: min(150px, 15vh);
   z-index: 8;
+  height: 100svh;
+  min-height: 100svh;
 }
 #lumivex ._wheel_194d4_34 {
-  transform: rotate(var(--spin));
+  width: min(66vh, 76vw);
+  height: min(66vh, 76vw);
+  top: calc(50% - 28px);
+  left: 50%;
+  margin: 0;
+  translate: none;
+  transform: translate(-50%, -50%) rotate(var(--spin));
   transform-origin: center center;
+}
+#lumivex ._crest_194d4_67 {
+  width: var(--crest);
+  height: var(--crest);
+}
+#lumivex ._kicker_194d4_145 {
+  top: calc(50% - 120px);
+}
+#lumivex ._headWrap_194d4_162 {
+  top: calc(50% - 28px);
+  width: min(460px, 42vw);
+  translate: none;
+  transform: translate(-50%, -46%);
+}
+#lumivex ._head_194d4_162 {
+  font-size: clamp(34px, 3.05vw, 46px);
+}
+@media (max-width: 768px) {
+  #lumivex {
+    --crest: 64px;
+    height: 100svh;
+    min-height: 100svh;
+  }
+  #lumivex ._wheel_194d4_34 {
+    width: min(64vh, 66vw);
+    height: min(64vh, 66vw);
+  }
+  #lumivex ._kicker_194d4_145 { top: calc(50% - 64px); }
+  #lumivex ._headWrap_194d4_162 {
+    width: min(148px, 40vw);
+  }
+  #lumivex ._head_194d4_162 { font-size: 15px; }
+  .crest-name span { font-size: 10px; }
 }
 .guild-live-name {
   position: absolute;
@@ -593,7 +757,34 @@
   pointer-events: none;
   white-space: nowrap;
 }
+.crest-name {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+  transform: rotate(calc(var(--spin, 0deg) * -1 - var(--crest-angle, 0deg)));
+}
+.crest-name span {
+  position: absolute;
+  left: 0;
+  top: calc(var(--crest, 12.1vw) / 2 * (abs(cos(var(--spin) + var(--crest-angle))) + abs(sin(var(--spin) + var(--crest-angle)))) + 10px);
+  display: block;
+  transform: translateX(-50%);
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
 @media (max-width: 768px) {
+  .crest-name span {
+    top: calc(var(--crest, 16vw) / 2 * (abs(cos(var(--spin) + var(--crest-angle))) + abs(sin(var(--spin) + var(--crest-angle)))) + 8px);
+    font-size: 10px;
+  }
   .guild-live-name { top: 236px; max-width: calc(100% - 32px); text-align: center; }
 }
 
@@ -633,7 +824,7 @@
   #why ._s2body_bwga5_220 { width: min(320px, 36vw); }
   .acc-head { font-size: min(5.2vw, 7.2vh); }
   .acc-marquee-copy { font-size: clamp(64px, 9vw, 120px); }
-  .acc-brain { top: 18vh; width: min(500px, 54vw); }
+  .acc-brain { width: min(500px, 54vw); }
   .acc-foot { left: 24px; right: 24px; gap: 4vw; }
   #founder ._colL_bknov_27,
   #founder ._colR_bknov_28 { font-size: clamp(28px, 4.4vw, 52px); }
@@ -782,6 +973,7 @@
   padding: 6px;
   border: 1px solid var(--pill-border);
   border-radius: 84px;
+  overflow: hidden;
   background: var(--pill-body);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -813,9 +1005,13 @@
   align-items: center;
   gap: 2px;
   width: auto;
+  max-width: 100%;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.side-nav ul::-webkit-scrollbar { display: none; }
 .side-nav li button {
   appearance: none;
   width: auto;
@@ -825,11 +1021,11 @@
   background: transparent;
   color: var(--pill-btn-fg);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
-  padding: 10px 16px;
+  padding: 8px 12px;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.35s, color 0.35s, filter 0.15s;
@@ -901,7 +1097,7 @@
   .side-nav.is-open {
     flex-direction: column;
     align-items: stretch;
-    width: min(240px, calc(100vw - 32px));
+    width: min(320px, calc(100vw - 32px));
     padding: 10px 10px 6px;
   }
   .side-nav.is-open ul {
@@ -917,6 +1113,7 @@
     text-align: left;
     font-size: 16px;
     padding: 12px 14px;
+    white-space: normal;
   }
   .side-nav.is-open .side-nav-bar {
     display: flex;

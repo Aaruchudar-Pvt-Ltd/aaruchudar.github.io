@@ -18,11 +18,6 @@ export const WaitlistSection: React.FC = () => {
   return (
     <section id="waitlist" className="waitlist" aria-label="Join the waitlist">
       <div className="waitlist-inner">
-        <div className="waitlist-kicker">
-          <span>Join the list</span>
-          <span>08</span>
-        </div>
-
         <h2>Be first to know.</h2>
         <p>
           Leave an email and we’ll write when there is something worth your attention.

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -6,19 +6,23 @@ import { voiceClasses } from '../styles/classNames';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const COL_L_WORDS = ['Smarter', 'humans', 'first'];
-const COL_R_WORDS = ['Not', 'just', 'machines'];
+const COL_L_WORDS = ['One', 'shared', 'vision'];
+const COL_R_WORDS = ['Two', 'linked', 'paths'];
 
 const BODY_L =
-  'Technology is changing how we live and work. The mind deserves the same investment. Aaruchudar began from that belief.';
+  'Aaruchudar is an ecosystem for human intelligence: research, technology, learning, and people, held in one context.';
 
 const BODY_R =
-  'Every person can learn, adapt, and evolve. Through neuroscience and technology, we build ways to understand and develop human intelligence.';
+  'Riaura is the product and experience. Lumivex Neuro Labs is the science. Each keeps its own identity and its own site.';
+
+const MARKS = [
+  { src: '/logos/riaura.png', alt: 'RiAura' },
+  { src: '/logos/lumivex.webp?v=2', alt: 'Lumivex Neuro Labs' },
+];
 
 export const VoiceFeedback: React.FC = () => {
   const holdRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useGSAP(
     () => {
@@ -53,77 +57,9 @@ export const VoiceFeedback: React.FC = () => {
     { scope: holdRef }
   );
 
-  // Procedural botanical vine garden canvas animation
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId: number;
-    let time = 0;
-
-    const render = () => {
-      time += 0.02;
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h / 2;
-      const r = Math.min(w, h) * 0.38;
-
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      // Draw golden botanical spirals around mic center
-      for (let branch = 0; branch < 4; branch++) {
-        const baseAngle = (branch * Math.PI) / 2 + Math.sin(time * 0.3) * 0.15;
-        ctx.beginPath();
-        ctx.strokeStyle = '#caa86ecc';
-        ctx.lineWidth = 2.5;
-
-        for (let t = 0; t < 60; t++) {
-          const step = t / 60;
-          const curR = r * (0.35 + step * 0.65);
-          const angle = baseAngle + step * Math.PI * 1.8 + Math.sin(time + step * 5) * 0.1;
-          const x = Math.cos(angle) * curR;
-          const y = Math.sin(angle) * curR;
-
-          if (t === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-
-          // Draw leaves along the vine
-          if (t % 8 === 0 && t > 10) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(angle + Math.PI / 4);
-            ctx.fillStyle = '#f0c4ff88';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 7, 3.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-        ctx.stroke();
-      }
-
-      ctx.restore();
-      animId = requestAnimationFrame(render);
-    };
-
-    render();
-    return () => cancelAnimationFrame(animId);
-  }, []);
-
   return (
     <div className="ch4-hold" ref={holdRef}>
     <section id="founder" className={voiceClasses.voice} ref={sectionRef}>
-      <div className="ch4-labels" aria-hidden="true">
-        <span>Our founder</span>
-        <span>Chapter 04</span>
-      </div>
-
       {/* Head Row */}
       <div className={voiceClasses.headRow}>
         <div className={voiceClasses.colL} aria-hidden="true">
@@ -138,41 +74,12 @@ export const VoiceFeedback: React.FC = () => {
         </div>
       </div>
 
-      <div className="ch4-phone">
-        <img src="/accept-phone.webp" alt="" width={643} height={1306} />
-        <div className="ch4-sheet">
-        <div className={voiceClasses.modal}>
-          <div className={voiceClasses.handle} />
-
-          <h3 className={voiceClasses.mHead}>Aashika Nethaji</h3>
-          <p className={voiceClasses.mSub}>
-            Founder & CEO, Aaruchudar
-          </p>
-
-          <div className={voiceClasses.stage}>
-            <canvas
-              ref={canvasRef}
-              className={voiceClasses.garden}
-              width={320}
-              height={320}
-            />
-
-            <div className={voiceClasses.mic}>
-              <span className={voiceClasses.micGlyph}>🎙️</span>
-            </div>
+      <div className="ch4-marks">
+        {MARKS.map((mark) => (
+          <div className="ch4-mark" key={mark.alt}>
+            <img src={mark.src} alt={mark.alt} width={900} height={900} />
           </div>
-
-          <p className={voiceClasses.mCaption}>
-            A belief in what humanity can become.
-          </p>
-
-          <div className={voiceClasses.pills}>
-            <span className={voiceClasses.pill}>Mind</span>
-            <span className={voiceClasses.pill}>Research</span>
-            <span className={voiceClasses.pill}>Potential</span>
-          </div>
-        </div>
-        </div>
+        ))}
       </div>
 
       {/* Bottom Narrative Body */}

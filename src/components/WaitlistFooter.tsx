@@ -43,10 +43,10 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
         float rays = sin(angle * 16.0 + uTime * 0.8) * 0.5 + 0.5;
         rays *= sin(angle * 8.0 - uTime * 0.5) * 0.5 + 0.5;
         
-        float falloff = exp(-dist * 3.6);
+        float falloff = exp(-dist * 5.4);
         vec3 pink = vec3(1.0, 0.82, 0.96);
-        vec3 col = pink * rays * falloff * 0.5;
-        gl_FragColor = vec4(col, rays * falloff * 0.4);
+        vec3 col = pink * rays * falloff * 0.22;
+        gl_FragColor = vec4(col, rays * falloff * 0.18);
       }
     `;
 
@@ -176,22 +176,6 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
 
       <div style={{ position: 'relative', zIndex: 5, width: '100%', maxWidth: '960px', margin: '0 auto' }}>
         <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '12px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: '#efe9f28c',
-            marginBottom: '48px',
-          }}
-        >
-          <span>Let’s build something meaningful</span>
-          <span>09</span>
-        </div>
-
-        <div
           id="partner"
           style={{
             width: '84px',
@@ -199,7 +183,7 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
             borderRadius: '24px',
             overflow: 'hidden',
             margin: '0 auto 36px',
-            boxShadow: '0 0 60px rgba(240, 196, 255, 0.45)',
+            boxShadow: '0 0 32px rgba(240, 196, 255, 0.2)',
           }}
         >
           <img src="/Fav.png" alt="Aaruchudar" width={512} height={512} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />

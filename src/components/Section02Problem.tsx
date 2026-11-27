@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { colontitleClasses, homeClasses } from '../styles/classNames';
+import { homeClasses } from '../styles/classNames';
 
-const PROBLEM_LINES = ['Technology is', 'evolving. What', 'about the human', 'mind?'];
+const PROBLEM_LINES = ['Why the mind', 'deserves', 'attention', 'now.'];
 
 const PROBLEM_BODY =
-  'Access to information does not make us better thinkers. Focus, memory, reason, and decision-making deserve the same attention we give our tools.';
+  'As tools advance, people still have to think, judge, and keep learning. Seven in ten employers call analytical thinking essential, and they expect 39% of core skills to change by 2030.';
 
 export const Section02Problem: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -31,14 +31,6 @@ export const Section02Problem: React.FC = () => {
       id="why"
       className={`${homeClasses.section2} ${isInView ? homeClasses.in : ''}`}
     >
-      <div
-        className={`${colontitleClasses.colontitle} ${colontitleClasses.dark}`}
-        aria-hidden="true"
-      >
-        <span>Why it matters</span>
-        <span className={colontitleClasses.right}>Chapter 01</span>
-      </div>
-
       <h2 className={homeClasses.s2head}>
         {PROBLEM_LINES.map((line) => (
           <span className={homeClasses.s2line} key={line}>
