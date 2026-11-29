@@ -14,6 +14,8 @@ export const Section02Problem: React.FC = () => {
     const el = sectionRef.current;
     if (!el) return;
 
+    if (window.matchMedia('(max-width: 768px)').matches) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setIsInView(true);
