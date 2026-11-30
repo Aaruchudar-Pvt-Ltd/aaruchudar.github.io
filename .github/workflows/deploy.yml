@@ -4,6 +4,9 @@ name: Deploy to GitHub Pages
 # This workflow is the same command, started by hand from the Actions tab.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: write
