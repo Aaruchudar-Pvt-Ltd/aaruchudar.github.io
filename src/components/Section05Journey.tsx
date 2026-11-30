@@ -14,25 +14,29 @@ const CREST_FRAMES = [
   '/journey/iq-insight.webp',
 ];
 
-function LifetimeCrest() {
+function LifetimeCrest({ active }: { active: boolean }) {
   const [index, setIndex] = useState(0);
+  const preloadedRef = useRef(false);
 
   useEffect(() => {
-    CREST_FRAMES.forEach((src) => {
-      const preload = new Image();
-      preload.src = src;
-    });
+    if (!active) return;
+    if (!preloadedRef.current) {
+      preloadedRef.current = true;
+      CREST_FRAMES.forEach((src) => {
+        const preload = new Image();
+        preload.src = src;
+      });
+    }
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (media.matches) return;
     const id = window.setInterval(() => {
       setIndex((current) => (current + 1) % CREST_FRAMES.length);
     }, 1500);
     return () => window.clearInterval(id);
-  }, []);
+  }, [active]);
 
   return (
     <img
-      key={index}
       className="s5-crest-frame"
       src={CREST_FRAMES[index]}
       alt=""
@@ -84,6 +88,18 @@ const STAGES = [
 
 export const Section05Journey: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const [crestActive, setCrestActive] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setCrestActive(entry.isIntersecting),
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useGSAP(
     () => {
@@ -159,7 +175,7 @@ export const Section05Journey: React.FC = () => {
                   overflow: 'hidden',
                 }}
               >
-                <LifetimeCrest />
+                <LifetimeCrest active={crestActive} />
               </span>
             </span>
           </span>

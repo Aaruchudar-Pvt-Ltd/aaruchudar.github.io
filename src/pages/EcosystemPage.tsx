@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import '../styles/ecosystem.css';
 
 const INITIATIVES = [
   {

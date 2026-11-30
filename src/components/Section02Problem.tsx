@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 import { homeClasses } from '../styles/classNames';
 
 const PROBLEM_LINES = ['Why the mind', 'deserves', 'attention', 'now.'];
@@ -8,22 +9,7 @@ const PROBLEM_BODY =
 
 export const Section02Problem: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [isInView, setIsInView] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsInView(true);
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const isInView = useInViewOnce(sectionRef, 0.1);
 
   return (
     <section

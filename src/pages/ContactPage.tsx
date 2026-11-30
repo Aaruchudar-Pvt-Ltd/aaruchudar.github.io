@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import '../styles/contact.css';
 
 const AREAS = [
   { id: 'general', title: 'General information' },

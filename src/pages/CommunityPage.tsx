@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import '../styles/community.css';
 
 const PEOPLE = [
   'Researchers',

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import '../styles/about.css';
 
 const STORY = [
   'Our founder’s journey began through years of working with students. Having worked with more than 300,000 students across different settings, she encountered an extraordinary range of learning experiences, individual strengths and developmental challenges.',

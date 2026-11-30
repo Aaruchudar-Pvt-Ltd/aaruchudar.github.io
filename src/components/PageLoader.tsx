@@ -12,7 +12,8 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onDone }) => {
   useEffect(() => {
     let current = 0;
     const startTime = performance.now();
-    let animId: number;
+    let animId = 0;
+    let doneTimer = 0;
 
     const tick = (now: number) => {
       const elapsed = (now - startTime) / 1000;
@@ -22,7 +23,7 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onDone }) => {
       if (target >= 100 && current >= 99) {
         setProgress(100);
         setIsOpening(true);
-        setTimeout(() => {
+        doneTimer = window.setTimeout(() => {
           setIsDone(true);
           onDone();
         }, 500);
@@ -34,7 +35,10 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onDone }) => {
     };
 
     animId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.clearTimeout(doneTimer);
+    };
   }, [onDone]);
 
   if (isDone) return null;

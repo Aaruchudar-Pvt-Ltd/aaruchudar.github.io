@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -24,13 +24,14 @@ interface HomePageProps {
   onTheme: (theme: SideNavTheme) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({
+export const HomePage: React.FC<HomePageProps> = memo(({
   onNavigateLegal,
   onOpenPage,
   onTheme,
 }) => {
-  const [scrollProgress, setScrollProgress] = useState(0);
   const lenisRef = useRef<Lenis | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const lastThemeRef = useRef<SideNavTheme>('dark');
 
   useEffect(() => {
     document.title = 'Aaruchudar — Igniting the Intelligence Within.';
@@ -44,14 +45,20 @@ export const HomePage: React.FC<HomePageProps> = ({
     lenisRef.current = lenis;
 
     const handleScroll = (e: { scroll: number; limit: number; progress: number }) => {
-      setScrollProgress(e.progress);
+      const hero = heroRef.current;
+      if (hero) {
+        const p = e.progress;
+        hero.style.transform = `translate3d(0, ${-p * 120}px, 0) scale(${Math.max(
+          0.65,
+          1 - p * 0.45
+        )})`;
+        hero.style.opacity = String(Math.max(0, 1 - p * 1.5));
+      }
+
       ScrollTrigger.update();
 
-      const scrollY = window.scrollY;
-      const totalH = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = scrollY / (totalH || 1);
-
-      let nextTheme: 'dark' | 'light' | 'pink' = 'dark';
+      const ratio = e.progress;
+      let nextTheme: SideNavTheme = 'dark';
       if (ratio > 0.38 && ratio < 0.6) {
         nextTheme = 'light';
       } else if (ratio >= 0.2 && ratio <= 0.38) {
@@ -61,7 +68,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       } else if (ratio >= 0.94) {
         nextTheme = 'pink';
       }
-      onTheme(nextTheme);
+
+      if (nextTheme !== lastThemeRef.current) {
+        lastThemeRef.current = nextTheme;
+        onTheme(nextTheme);
+      }
     };
 
     lenis.on('scroll', handleScroll);
@@ -97,17 +108,21 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, [onTheme]);
 
-  const scrollTo = (target: string | number) => {
-    lenisRef.current?.scrollTo(target, { duration: 1.4 });
-  };
+  const scrollToWhy = useCallback(() => {
+    lenisRef.current?.scrollTo('#why', { duration: 1.4 });
+  }, []);
+
+  const handleLoaderDone = useCallback(() => {
+    ScrollTrigger.refresh();
+  }, []);
 
   return (
     <div className={`home-root ${homeClasses.page}`}>
-      <PageLoader onDone={() => ScrollTrigger.refresh()} />
+      <PageLoader onDone={handleLoaderDone} />
 
       <Hero
-        onScrollToWaitlist={() => scrollTo('#why')}
-        scrollProgress={scrollProgress}
+        ref={heroRef}
+        onScrollToWaitlist={scrollToWhy}
       />
 
       <Section02Problem />
@@ -129,4 +144,4 @@ export const HomePage: React.FC<HomePageProps> = ({
       <WaitlistFooter onNavigateLegal={onNavigateLegal} onOpenPage={onOpenPage} />
     </div>
   );
-};
+});

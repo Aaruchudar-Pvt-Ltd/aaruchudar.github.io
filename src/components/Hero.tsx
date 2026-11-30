@@ -1,24 +1,40 @@
-import React, { useEffect, useRef } from 'react';
+import React, { forwardRef, useEffect, useRef } from 'react';
 import { homeClasses } from '../styles/classNames';
 
 interface HeroProps {
   onScrollToWaitlist: () => void;
-  scrollProgress: number;
 }
 
 const HEADLINE_TEXT = 'The future is changing.';
 const HEADLINE_LABEL =
   'The future is changing. Understanding the human mind matters more than ever.';
 
-export const Hero: React.FC<HeroProps> = ({
-  onScrollToWaitlist,
-  scrollProgress,
-}) => {
+const HEADLINE_WORDS = (() => {
+  let letterIndex = 0;
+  return HEADLINE_TEXT.split(' ').map((word, wordIdx) => ({
+    key: `w${wordIdx}`,
+    letters: [...word].map((char, charIdx) => ({
+      char,
+      key: charIdx,
+      delay: `${letterIndex++ * 0.045}s`,
+    })),
+  }));
+})();
+
+export const Hero = forwardRef<HTMLElement, HeroProps>(({ onScrollToWaitlist }, ref) => {
+  const localHeaderRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const setHeaderRefs = (node: HTMLElement | null) => {
+    localHeaderRef.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  };
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    const header = localHeaderRef.current;
+    if (!video || !header) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
@@ -26,27 +42,32 @@ export const Hero: React.FC<HeroProps> = ({
       return;
     }
 
-    const play = () => {
-      video.play().catch(() => {});
+    let isVisible = true;
+    const tryPlay = () => {
+      if (!isVisible) return;
+      if (video.readyState >= 2) video.play().catch(() => {});
     };
-    if (video.readyState >= 2) play();
-    else video.addEventListener('canplay', play, { once: true });
 
-    return () => video.removeEventListener('canplay', play);
+    video.addEventListener('canplay', tryPlay, { once: true });
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) tryPlay();
+        else video.pause();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(header);
+
+    return () => {
+      observer.disconnect();
+      video.removeEventListener('canplay', tryPlay);
+    };
   }, []);
 
-  const heroStyle: React.CSSProperties = {
-    transform: `translate3d(0, ${-scrollProgress * 120}px, 0) scale(${Math.max(
-      0.65,
-      1 - scrollProgress * 0.45
-    )})`,
-    opacity: Math.max(0, 1 - scrollProgress * 1.5),
-  };
-
-  let letterIndex = 0;
-
   return (
-    <header className={homeClasses.hero} id="top" style={heroStyle}>
+    <header className={homeClasses.hero} id="top" ref={setHeaderRefs}>
       <div className={homeClasses.scrim} aria-hidden="true">
         <div className={homeClasses.grad} />
       </div>
@@ -78,34 +99,27 @@ export const Hero: React.FC<HeroProps> = ({
       </div>
 
       <h1 className={homeClasses.headline} aria-label={HEADLINE_LABEL}>
-        {HEADLINE_TEXT.split(' ').flatMap((word, wordIdx, wordsArr) => {
-          const wordElement = (
-            <span className={homeClasses.word} key={`w${wordIdx}`}>
-              {[...word].map((char, charIdx) => {
-                const currentDelay = letterIndex++ * 0.045;
-                return (
-                  <span
-                    className={homeClasses.letter}
-                    style={{ animationDelay: `${currentDelay}s` }}
-                    key={charIdx}
-                  >
-                    {char}
-                  </span>
-                );
-              })}
+        {HEADLINE_WORDS.map((word, wordIdx) => (
+          <React.Fragment key={word.key}>
+            <span className={homeClasses.word}>
+              {word.letters.map((item) => (
+                <span
+                  className={homeClasses.letter}
+                  style={{ animationDelay: item.delay }}
+                  key={item.key}
+                >
+                  {item.char}
+                </span>
+              ))}
             </span>
-          );
-
-          return wordIdx < wordsArr.length - 1
-            ? [
-                wordElement,
-                <span className={homeClasses.space} aria-hidden="true" key={`s${wordIdx}`}>
-                  &nbsp;
-                </span>,
-              ]
-            : [wordElement];
-        })}
+            {wordIdx < HEADLINE_WORDS.length - 1 && (
+              <span className={homeClasses.space} aria-hidden="true">
+                &nbsp;
+              </span>
+            )}
+          </React.Fragment>
+        ))}
       </h1>
     </header>
   );
-};
+});

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 import { guildsClasses as g } from '../styles/classNames';
 
 const CRESTS = [
@@ -18,20 +19,7 @@ const TURN_MS = 32000;
 
 export const GuildsWheel: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setShown(true);
-      },
-      { threshold: 0.3 },
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
+  const shown = useInViewOnce(sectionRef, 0.3);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -40,14 +28,57 @@ export const GuildsWheel: React.FC = () => {
     if (reduced) return;
 
     let frame = 0;
-    const start = performance.now();
+    let isVisible = false;
+    let elapsedMs = 0;
+    let lastNow = 0;
+
+    const stop = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
     const tick = (now: number) => {
-      const spin = ((now - start) / TURN_MS) * 360;
+      if (!isVisible || document.hidden) {
+        frame = 0;
+        return;
+      }
+      if (lastNow) elapsedMs += now - lastNow;
+      lastNow = now;
+      const spin = ((elapsedMs % TURN_MS) / TURN_MS) * 360;
       section.style.setProperty('--spin', `${spin}deg`);
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+
+    const start = () => {
+      if (!frame && isVisible && !document.hidden) {
+        lastNow = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) start();
+        else stop();
+      },
+      { rootMargin: '100px' }
+    );
+    observer.observe(section);
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      stop();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   return (

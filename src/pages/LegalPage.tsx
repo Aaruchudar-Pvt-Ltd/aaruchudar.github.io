@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import '../styles/legal.css';
 
 interface LegalBlock {
   h: string;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { footerClasses } from '../styles/classNames';
 
 interface WaitlistFooterProps {
@@ -7,15 +7,14 @@ interface WaitlistFooterProps {
 }
 
 export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal, onOpenPage }) => {
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
-  const [quipMessage, setQuipMessage] = useState<string | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Volumetric Light Ray Shader
+  // Volumetric Light Ray Shader (only renders while footer is visible)
   useEffect(() => {
+    const footer = footerRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!footer || !canvas) return;
 
     const gl = canvas.getContext('webgl', {
       alpha: true,
@@ -75,74 +74,103 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
     const uRes = gl.getUniformLocation(prog, 'uRes');
     const uTime = gl.getUniformLocation(prog, 'uTime');
 
-    const handleResize = () => {
-      canvas.width = canvas.clientWidth;
-      canvas.height = canvas.clientHeight;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-
-    let animId: number;
     let time = 0;
-    const render = () => {
-      time += 0.02;
+    const drawFrame = () => {
       gl.uniform1f(uTime, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const handleResize = () => {
+      const nextW = canvas.clientWidth;
+      const nextH = canvas.clientHeight;
+      if (canvas.width === nextW && canvas.height === nextH) return;
+      canvas.width = nextW;
+      canvas.height = nextH;
+      gl.viewport(0, 0, nextW, nextH);
+      gl.uniform2f(uRes, nextW, nextH);
+    };
+    handleResize();
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      drawFrame();
+      return () => {
+        gl.deleteBuffer(buf);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        gl.deleteProgram(prog);
+      };
+    }
+
+    let animId = 0;
+    let isVisible = false;
+    let resizeRaf = 0;
+
+    const stop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    const render = () => {
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
+      time += 0.02;
+      drawFrame();
       animId = requestAnimationFrame(render);
     };
-    render();
+
+    const start = () => {
+      if (!animId && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(render);
+      }
+    };
+
+    const onResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        handleResize();
+        if (!isVisible) drawFrame();
+      });
+    };
+    window.addEventListener('resize', onResize);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) start();
+        else stop();
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(footer);
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
+      stop();
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('resize', onResize);
+      gl.deleteBuffer(buf);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
       gl.deleteProgram(prog);
     };
   }, []);
 
-  const validateEmail = (val: string) => {
-    const v = val.trim().toLowerCase();
-    if (!v) {
-      setQuipMessage(null);
-      return;
-    }
-    if (/^(https?:\/\/|www\.)/i.test(v)) {
-      setQuipMessage("that's a website, not an email.");
-      return;
-    }
-    if (/\p{Extended_Pictographic}/u.test(v)) {
-      setQuipMessage('an emoji. in an email. no.');
-      return;
-    }
-    if (v.includes('..')) {
-      setQuipMessage('one dot at a time.');
-      return;
-    }
-    if (v.includes('test')) {
-      setQuipMessage('did we hire QA?');
-      return;
-    }
-    if (v.includes('@') && !v.endsWith('@') && !v.endsWith('.')) {
-      if (v.endsWith('.com') || v.endsWith('.io') || v.endsWith('.co') || v.endsWith('.org')) {
-        setQuipMessage('ooh, looks good.');
-        return;
-      }
-    }
-    setQuipMessage(null);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes('@')) return;
-    setStatus('sending');
-    setTimeout(() => {
-      setStatus('done');
-    }, 600);
-  };
-
   return (
     <footer
+      ref={footerRef}
       className={footerClasses.footer}
       id="waitlist-section"
       style={{

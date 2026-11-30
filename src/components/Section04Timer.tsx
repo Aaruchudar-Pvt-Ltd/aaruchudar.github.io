@@ -78,6 +78,10 @@ export const Section04Timer: React.FC = () => {
 
       let width = 0;
       let height = 0;
+      let lastProgress = -1;
+      let lastScale = '';
+      let lastClip = '';
+      let resizeRaf = 0;
 
       const measure = () => {
         width = sticky.clientWidth;
@@ -86,6 +90,9 @@ export const Section04Timer: React.FC = () => {
       };
 
       const paint = (progress: number) => {
+        if (progress === lastProgress) return;
+        lastProgress = progress;
+
         const ink = clamp01((progress - 0.05) / 0.4);
         const flip = clamp01((progress - 0.08) / 0.34);
         const card = 1 - clamp01((progress - 0.38) / 0.08);
@@ -109,9 +116,19 @@ export const Section04Timer: React.FC = () => {
         circle.setAttribute('cx', String(cx));
         circle.setAttribute('cy', String(cy));
         circle.setAttribute('r', String(radius));
-        displace.setAttribute('scale', ink > 0.94 ? '0' : String(28 + (1 - ink) * 36));
-        inked.style.clipPath =
+
+        const nextScale = ink > 0.94 ? '0' : String(28 + (1 - ink) * 36);
+        if (nextScale !== lastScale) {
+          lastScale = nextScale;
+          displace.setAttribute('scale', nextScale);
+        }
+
+        const nextClip =
           ink >= 0.98 ? 'none' : `circle(${Math.max(0, radius * 0.9)}px at ${cx}px ${cy}px)`;
+        if (nextClip !== lastClip) {
+          lastClip = nextClip;
+          inked.style.clipPath = nextClip;
+        }
       };
 
       measure();
@@ -119,6 +136,7 @@ export const Section04Timer: React.FC = () => {
 
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: reduce)', () => {
+        lastProgress = -1;
         paint(1);
       });
       mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -129,15 +147,24 @@ export const Section04Timer: React.FC = () => {
           scrub: 0.45,
           onRefresh: (self) => {
             measure();
+            lastProgress = -1;
             paint(self.progress);
           },
           onUpdate: (self) => paint(self.progress),
         });
       });
 
-      window.addEventListener('resize', measure);
+      const onResize = () => {
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          measure();
+        });
+      };
+      window.addEventListener('resize', onResize);
       return () => {
-        window.removeEventListener('resize', measure);
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        window.removeEventListener('resize', onResize);
         mm.revert();
       };
     },

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 import { statsClasses as s } from '../styles/classNames';
 
 const STATS = [
@@ -13,20 +14,7 @@ const BODY =
 
 export const StatsSimulation: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisible(true);
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
+  const visible = useInViewOnce(sectionRef, 0.35);
 
   return (
     <section
