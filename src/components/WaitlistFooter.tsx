@@ -2,11 +2,19 @@ import React, { useEffect, useRef } from 'react';
 import { footerClasses } from '../styles/classNames';
 
 interface WaitlistFooterProps {
+  isHome?: boolean;
   onNavigateLegal: (page: 'privacy' | 'terms') => void;
-  onOpenPage: (page: 'about' | 'products' | 'contact') => void;
+  onOpenPage: (
+    page: 'home' | 'about' | 'products' | 'perspectives' | 'contact',
+    hashTarget?: string
+  ) => void;
 }
 
-export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal, onOpenPage }) => {
+export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({
+  isHome = true,
+  onNavigateLegal,
+  onOpenPage,
+}) => {
   const footerRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -183,7 +191,7 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '96px 24px 48px',
+        padding: '96px 24px calc(116px + env(safe-area-inset-bottom, 0px))',
         textAlign: 'center',
         overflow: 'hidden',
       }}
@@ -326,7 +334,16 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>EXPLORE</span>
-            <a href="#top" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
+            <a
+              href="/"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenPage('home');
+              }}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              Home
+            </a>
             <a
               href="/about"
               onClick={(event) => {
@@ -347,8 +364,27 @@ export const WaitlistFooter: React.FC<WaitlistFooterProps> = ({ onNavigateLegal,
             >
               Our Products
             </a>
-            <a href="#journey" style={{ color: 'inherit', textDecoration: 'none' }}>Blogs & Insights</a>
-            <a href="#waitlist" style={{ color: 'inherit', textDecoration: 'none' }}>Join the list</a>
+            <a
+              href={isHome ? '#journey' : '/perspectives'}
+              onClick={(event) => {
+                event.preventDefault();
+                if (isHome) onOpenPage('home', '#journey');
+                else onOpenPage('perspectives');
+              }}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              Blogs & Insights
+            </a>
+            <a
+              href="/#waitlist"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenPage('home', '#waitlist');
+              }}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              Join the list
+            </a>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <span style={{ color: '#efe9f28c', fontSize: '12px', letterSpacing: '0.08em' }}>CONNECT</span>

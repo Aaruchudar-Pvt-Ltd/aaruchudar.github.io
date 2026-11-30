@@ -1,5 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import '../styles/community.css';
+
+const COMMUNITY_TYPES = [
+  'Individual',
+  'Parent',
+  'School or institution',
+  'Organisation',
+  'Media',
+  'Researcher or partner',
+] as const;
+
+type CommunityType = (typeof COMMUNITY_TYPES)[number];
+
+const EMAIL = 'hi@aaruchudar.com';
 
 const PEOPLE = [
   'Researchers',
@@ -80,6 +93,13 @@ function WayIcon({ id }: { id: WayId }) {
 }
 
 export const CommunityPage: React.FC = () => {
+  const [name, setName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [formEmail, setFormEmail] = useState('');
+  const [type, setType] = useState<CommunityType | null>(null);
+  const [message, setMessage] = useState('');
+  const [formStatus, setFormStatus] = useState<'idle' | 'error' | 'done'>('idle');
+
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
 
@@ -87,6 +107,43 @@ export const CommunityPage: React.FC = () => {
     document.title = 'Our Community — Aaruchudar';
     window.scrollTo(0, 0);
   }, []);
+
+  const mobileReady = mobile.replace(/\D/g, '').length >= 7;
+  const formEmailReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formEmail.trim());
+  const formReady =
+    name.trim().length > 0 &&
+    mobileReady &&
+    formEmailReady &&
+    type !== null &&
+    message.trim().length > 0;
+
+  const mailto = useMemo(() => {
+    const lines = [
+      `Name: ${name.trim()}`,
+      `Mobile number: ${mobile.trim()}`,
+      `Email ID: ${formEmail.trim()}`,
+      `Type: ${type ?? ''}`,
+      '',
+      message.trim(),
+    ];
+    return `mailto:${EMAIL}?subject=${encodeURIComponent(
+      `Community (${type ?? 'General'})`
+    )}&body=${encodeURIComponent(lines.join('\n'))}`;
+  }, [name, mobile, formEmail, type, message]);
+
+  const clearFormStatus = () => {
+    if (formStatus !== 'idle') setFormStatus('idle');
+  };
+
+  const handleCommunityFormSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!formReady) {
+      setFormStatus('error');
+      return;
+    }
+    setFormStatus('done');
+    window.location.href = mailto;
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -156,6 +213,122 @@ export const CommunityPage: React.FC = () => {
         </ul>
       </section>
 
+      <section
+        className="community-band community-band-light community-form-band"
+        id="community-form"
+        aria-labelledby="community-form-heading"
+      >
+        <div className="community-split">
+          <h2 id="community-form-heading">Connect with the community</h2>
+          <form className="community-form" onSubmit={handleCommunityFormSubmit} noValidate>
+            <p className="community-form-note">
+              Share who you are and what brings you here. This opens an email to {EMAIL}.
+            </p>
+
+            <label htmlFor="community-name">Name</label>
+            <input
+              id="community-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your name"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !name.trim()}
+            />
+
+            <label htmlFor="community-mobile">Mobile number</label>
+            <input
+              id="community-mobile"
+              name="tel"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+91 98765 43210"
+              value={mobile}
+              onChange={(event) => {
+                setMobile(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !mobileReady}
+            />
+
+            <label htmlFor="community-form-email">Email ID</label>
+            <input
+              id="community-form-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="name@domain.com"
+              value={formEmail}
+              onChange={(event) => {
+                setFormEmail(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !formEmailReady}
+            />
+
+            <fieldset>
+              <legend>Type</legend>
+              <div className="community-types" role="group" aria-label="Participant type">
+                {COMMUNITY_TYPES.map((option) => {
+                  const selected = type === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setType(selected ? null : option);
+                        clearFormStatus();
+                      }}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <label htmlFor="community-message">Message</label>
+            <textarea
+              id="community-message"
+              name="message"
+              rows={4}
+              placeholder="Tell us about your interest or question"
+              value={message}
+              onChange={(event) => {
+                setMessage(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !message.trim()}
+            />
+
+            {formStatus === 'error' && (
+              <p className="community-form-error" role="alert">
+                Please enter your name, a valid mobile number, email ID, type, and message.
+              </p>
+            )}
+
+            {formStatus === 'done' && (
+              <p className="community-form-done" role="status">
+                Ready to send via your email client.
+              </p>
+            )}
+
+            <button type="submit" className="community-cta">
+              Send message
+            </button>
+          </form>
+        </div>
+      </section>
+
       <section className="community-join" aria-labelledby="community-join">
         <h2 id="community-join">Community participation</h2>
         <p>Join the Aaruchudar Community.</p>
@@ -173,8 +346,10 @@ export const CommunityPage: React.FC = () => {
               type="email"
               name="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               inputMode="email"
-              placeholder="Your email"
+              placeholder="your email"
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);

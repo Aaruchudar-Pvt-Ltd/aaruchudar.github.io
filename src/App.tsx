@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { HomePage } from './pages/HomePage';
 import { SideNav, type SideNavId, type SideNavTheme } from './components/SideNav';
+import { WaitlistFooter } from './components/WaitlistFooter';
 
 const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
 const InfoPage = lazy(() => import('./pages/InfoPage').then((m) => ({ default: m.InfoPage })));
@@ -103,6 +104,7 @@ export const App: React.FC = () => {
         if (!alreadyHome) {
           setCurrentPage('home');
           setTheme('dark');
+          window.scrollTo(0, 0);
         }
         const nextUrl = nextHash ? `/${nextHash}` : '/';
         if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
@@ -117,6 +119,33 @@ export const App: React.FC = () => {
       if (nextPage) navigateTo(nextPage);
     },
     [currentPage, navigateTo]
+  );
+
+  const openFooterPage = useCallback(
+    (nextPage: 'home' | 'about' | 'products' | 'perspectives' | 'contact', hashTarget?: string) => {
+      if (nextPage === 'home' && hashTarget) {
+        const alreadyHome = currentPage === 'home';
+        if (!alreadyHome) {
+          setCurrentPage('home');
+          setTheme('dark');
+          window.scrollTo(0, 0);
+        }
+        const nextUrl = `/${hashTarget}`;
+        if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
+          window.history.pushState(null, '', nextUrl);
+        }
+        if (alreadyHome) {
+          window.dispatchEvent(new CustomEvent('home-nav', { detail: hashTarget }));
+        }
+        return;
+      }
+      if (nextPage === 'home') {
+        onSelect('home');
+        return;
+      }
+      navigateTo(nextPage);
+    },
+    [currentPage, navigateTo, onSelect]
   );
 
   const goHome = useCallback(() => navigateTo('home'), [navigateTo]);
@@ -144,13 +173,7 @@ export const App: React.FC = () => {
   } else if (currentPage === 'products' || currentPage === 'blogs') {
     page = <InfoPage page={currentPage} onHome={goHome} />;
   } else {
-    page = (
-      <HomePage
-        onNavigateLegal={navigateTo}
-        onOpenPage={navigateTo}
-        onTheme={setTheme}
-      />
-    );
+    page = <HomePage onTheme={setTheme} />;
   }
 
   const logoTheme = currentPage === 'home' ? theme : 'dark';
@@ -158,6 +181,11 @@ export const App: React.FC = () => {
   return (
     <>
       <Suspense fallback={null}>{page}</Suspense>
+      <WaitlistFooter
+        isHome={currentPage === 'home'}
+        onNavigateLegal={navigateTo}
+        onOpenPage={openFooterPage}
+      />
       <button
         type="button"
         className={`site-logo is-${logoTheme}`}

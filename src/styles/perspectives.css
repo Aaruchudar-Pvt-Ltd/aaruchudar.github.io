@@ -3,7 +3,6 @@
   background: #000;
   min-height: 100vh;
   font-family: Switzer, var(--font-sans), sans-serif;
-  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
 }
 
 .pers-hero {

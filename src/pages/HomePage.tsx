@@ -13,22 +13,15 @@ import { TotemShowcase } from '../components/TotemShowcase';
 import { StatsSimulation } from '../components/StatsSimulation';
 import { GuildsWheel } from '../components/GuildsWheel';
 import { WaitlistSection } from '../components/WaitlistSection';
-import { WaitlistFooter } from '../components/WaitlistFooter';
 import type { SideNavTheme } from '../components/SideNav';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface HomePageProps {
-  onNavigateLegal: (page: 'privacy' | 'terms') => void;
-  onOpenPage: (page: 'about' | 'products' | 'contact') => void;
   onTheme: (theme: SideNavTheme) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = memo(({
-  onNavigateLegal,
-  onOpenPage,
-  onTheme,
-}) => {
+export const HomePage: React.FC<HomePageProps> = memo(({ onTheme }) => {
   const lenisRef = useRef<Lenis | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
   const lastThemeRef = useRef<SideNavTheme>('dark');
@@ -140,8 +133,6 @@ export const HomePage: React.FC<HomePageProps> = memo(({
       <GuildsWheel />
 
       <WaitlistSection />
-
-      <WaitlistFooter onNavigateLegal={onNavigateLegal} onOpenPage={onOpenPage} />
     </div>
   );
 });

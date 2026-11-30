@@ -3,7 +3,6 @@
   background: #000;
   min-height: 100vh;
   font-family: Switzer, var(--font-sans), sans-serif;
-  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
 }
 
 .community-hero {
@@ -138,6 +137,133 @@
   line-height: 1.3;
 }
 
+.community-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.community-form-note {
+  margin: 0 0 8px;
+  color: #000000c2;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.community-form label,
+.community-form legend {
+  margin-top: 12px;
+  color: #1a1018;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.community-form fieldset {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.community-form input,
+.community-form textarea {
+  width: min(100%, 520px);
+  border: 0;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: #1a1018;
+  padding: 8px 0 12px;
+  font-family: Switzer, var(--font-sans), sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.community-form input[type='email'] {
+  text-transform: lowercase;
+}
+
+.community-form input::placeholder,
+.community-form textarea::placeholder {
+  color: rgba(26, 16, 24, 0.4);
+}
+
+.community-form textarea {
+  resize: vertical;
+}
+
+.community-form input:focus-visible,
+.community-form textarea:focus-visible {
+  outline: none;
+  border-bottom-color: #7a3d72;
+}
+
+.community-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.community-types button {
+  min-height: 40px;
+  border: 1px solid rgba(26, 16, 24, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  color: #1a1018;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.community-types button[aria-pressed='true'] {
+  background: #ecd2f3;
+  border-color: #7a3d72;
+  color: #1a1018;
+}
+
+.community-form-error {
+  margin: 8px 0 0;
+  color: #9e2a4b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.community-form-done {
+  margin: 8px 0 0;
+  color: #5a2b56;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.community-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #ecd2f3;
+  color: #1a1018;
+  font-family: Switzer, var(--font-sans), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.community-cta:hover,
+.community-cta:focus-visible {
+  background: #e1bbf0;
+}
+
 .community-join {
   padding: 88px 40px 40px;
   background:
@@ -165,19 +291,19 @@
 }
 
 .community-join input {
-  width: min(100%, 520px);
+  width: min(100%, 440px);
   border: 0;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
   border-radius: 0;
   background: transparent;
   color: #fff;
   padding: 8px 8px 12px;
-  font-family: "PP Pangaia", Georgia, serif;
-  font-size: clamp(22px, 4vw, 40px);
-  font-weight: 300;
-  line-height: 1.1;
+  font-family: Switzer, var(--font-sans), sans-serif;
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 400;
+  line-height: 1.4;
   text-align: center;
-  text-transform: uppercase;
+  text-transform: lowercase;
 }
 
 .community-join input::placeholder {

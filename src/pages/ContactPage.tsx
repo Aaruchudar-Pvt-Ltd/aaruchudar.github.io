@@ -168,6 +168,8 @@ export const ContactPage: React.FC = () => {
               name="email"
               type="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               inputMode="email"
               value={email}
               onChange={(event) => {

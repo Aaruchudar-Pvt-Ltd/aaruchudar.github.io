@@ -5,11 +5,6 @@ import { useGSAP } from '@gsap/react';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LEAD =
-  'A mind is not one number, exam, or test. It is how we learn, reason, create, and respond.';
-const PARA =
-  'We look at those abilities, what shapes them, and how they change with experience. No single measure can hold all of it.';
-
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 const BANDS = ['Gamma', 'Beta', 'Alpha', 'Theta', 'Delta'] as const;
@@ -99,14 +94,12 @@ export const Section04Timer: React.FC = () => {
         const brain = clamp01((progress - 0.48) / 0.04);
         const merge = clamp01((progress - 0.54) / 0.26);
         const headline = clamp01((progress - 0.5) / 0.18);
-        const copy = clamp01((progress - 0.78) / 0.12);
 
         sticky.style.setProperty('--flip', flip.toFixed(4));
         sticky.style.setProperty('--card', card.toFixed(4));
         sticky.style.setProperty('--brain', brain.toFixed(4));
         sticky.style.setProperty('--merge', merge.toFixed(4));
         sticky.style.setProperty('--hl', headline.toFixed(4));
-        sticky.style.setProperty('--copy', copy.toFixed(4));
 
         if (!width) measure();
         const cx = width / 2;
@@ -217,11 +210,6 @@ export const Section04Timer: React.FC = () => {
               height={1264}
               draggable={false}
             />
-          </div>
-
-          <div className="acc-foot">
-            <p className="acc-lead">{LEAD}</p>
-            <p className="acc-para">{PARA}</p>
           </div>
         </div>
 

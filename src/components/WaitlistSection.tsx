@@ -39,8 +39,10 @@ export const WaitlistSection: React.FC = () => {
               type="email"
               name="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               inputMode="email"
-              placeholder="Your email"
+              placeholder="your email"
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);

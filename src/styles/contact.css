@@ -3,7 +3,6 @@
   background: #000;
   min-height: 100vh;
   font-family: Switzer, var(--font-sans), sans-serif;
-  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
 }
 
 .contact-hero {
@@ -164,6 +163,10 @@
   line-height: 1.4;
 }
 
+.contact-form-band input[type='email'] {
+  text-transform: lowercase;
+}
+
 .contact-form-band textarea {
   resize: vertical;
 }
@@ -174,7 +177,10 @@
   border-bottom-color: #f0c4ff;
 }
 
-.contact-cta {
+.contact-cta,
+.contact-cta:link,
+.contact-cta:visited,
+.contact-form-band .contact-cta {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -189,8 +195,11 @@
 }
 
 .contact-cta:hover,
-.contact-cta:focus-visible {
+.contact-cta:focus-visible,
+.contact-form-band .contact-cta:hover,
+.contact-form-band .contact-cta:focus-visible {
   background: #f6e3fb;
+  color: #1a1018;
 }
 
 .contact-error {
@@ -199,11 +208,11 @@
   font-size: 15px;
 }
 
-.contact-copy a {
+.contact-copy a:not(.contact-cta) {
   color: #ffcdff;
 }
 
-.contact-band-light .contact-copy a {
+.contact-band-light .contact-copy a:not(.contact-cta) {
   color: #7a3d72;
 }
 

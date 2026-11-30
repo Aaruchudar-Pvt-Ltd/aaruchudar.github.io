@@ -24,7 +24,7 @@ const INITIATIVES = [
     name: 'Lumivex Neuro Labs',
     role: 'Science and research',
     logo: '/logos/lumivex.webp?v=2',
-    href: 'https://lumivexneura.com',
+    href: 'https://lumivexneuralabs.com/',
     cta: 'Explore Lumivex Neuro Labs',
     body: [
       'Lumivex Neuro Labs represents the scientific and research dimension of Aaruchudar.',
