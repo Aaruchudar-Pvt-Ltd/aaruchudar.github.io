@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# Runs the same publish as `npm run deploy` whenever main is updated.
+# Builds and publishes the site to GitHub Pages whenever main is updated.
 on:
   workflow_dispatch:
   push:
@@ -29,6 +29,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - run: npm run deploy
+      - run: npm run build
+      - run: npx gh-pages -d dist --nojekyll --cname aaruchudar.com --repo "https://x-access-token:${GH_TOKEN}@github.com/Aaruchudar-Pvt-Ltd/aaruchudar.github.io.git" --silent
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
