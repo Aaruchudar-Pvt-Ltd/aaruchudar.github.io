@@ -961,6 +961,9 @@
 }
 
 /* Waitlist sits above the partnership footer. */
+.mobile-route-waitlist {
+  display: none;
+}
 .waitlist {
   position: relative;
   z-index: 9;
@@ -1054,6 +1057,10 @@
 @media (max-width: 420px) {
   .waitlist { padding: 64px 16px 128px; }
   .waitlist-kicker { margin-bottom: 32px; }
+}
+
+@media (max-width: 768px) {
+  .mobile-route-waitlist { display: block; }
 }
 
 /* Bottom page nav. Same glass pill as “Our Products”, laid out as a horizontal bar. */

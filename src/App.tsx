@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { HomePage } from './pages/HomePage';
 import { SideNav, type SideNavId, type SideNavTheme } from './components/SideNav';
 import { WaitlistFooter } from './components/WaitlistFooter';
+import { WaitlistSection } from './components/WaitlistSection';
 
 const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
 const InfoPage = lazy(() => import('./pages/InfoPage').then((m) => ({ default: m.InfoPage })));
@@ -181,6 +182,11 @@ export const App: React.FC = () => {
   return (
     <>
       <Suspense fallback={null}>{page}</Suspense>
+      {currentPage !== 'home' && (
+        <div className="mobile-route-waitlist">
+          <WaitlistSection />
+        </div>
+      )}
       <WaitlistFooter
         isHome={currentPage === 'home'}
         onNavigateLegal={navigateTo}
