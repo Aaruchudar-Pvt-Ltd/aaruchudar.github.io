@@ -4,6 +4,19 @@ import '../styles/community.css';
 const SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbwe78x10MmEYHLNm9V556_x8SijvNcr7jwE2mJ8j6WTyevgyg9iJ_2xXIZg_aE-gIM1/exec';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const COMMUNITY_TYPES = [
+  'Individual',
+  'Parent',
+  'School or institution',
+  'Organisation',
+  'Media',
+  'Researcher or partner',
+] as const;
+
+type CommunityType = (typeof COMMUNITY_TYPES)[number];
+
 const PEOPLE = [
   'Researchers',
   'Scientists',
@@ -82,35 +95,98 @@ function WayIcon({ id }: { id: WayId }) {
   );
 }
 
+async function sendToSheet(fields: Record<string, string>): Promise<boolean> {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: new URLSearchParams(fields),
+    });
+    const data = await res.json();
+    return data.result === 'success';
+  } catch {
+    return false;
+  }
+}
+
 export const CommunityPage: React.FC = () => {
+  // Full "Connect with the community" form
+  const [name, setName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [formEmail, setFormEmail] = useState('');
+  const [type, setType] = useState<CommunityType | null>(null);
+  const [message, setMessage] = useState('');
+  const [formStatus, setFormStatus] = useState<'idle' | 'error' | 'sending' | 'failed' | 'done'>(
+    'idle'
+  );
+  const formHoneypotRef = useRef<HTMLInputElement>(null);
+
+  // Quick email-only "Community participation" form
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
-  const honeypotRef = useRef<HTMLInputElement>(null);
+  const quickHoneypotRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = 'Our Community — Aaruchudar';
     window.scrollTo(0, 0);
   }, []);
 
+  const mobileReady = mobile.replace(/\D/g, '').length >= 7;
+  const formEmailReady = EMAIL_PATTERN.test(formEmail.trim());
+  const formReady =
+    name.trim().length > 0 &&
+    mobileReady &&
+    formEmailReady &&
+    type !== null &&
+    message.trim().length > 0;
+
+  const clearFormStatus = () => {
+    if (formStatus === 'error' || formStatus === 'failed') setFormStatus('idle');
+  };
+
+  const handleCommunityFormSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!formReady) {
+      setFormStatus('error');
+      return;
+    }
+    setFormStatus('sending');
+    const ok = await sendToSheet({
+      name: name.trim(),
+      mobile: mobile.trim(),
+      email: formEmail.trim(),
+      type: type ?? '',
+      message: message.trim(),
+      website: formHoneypotRef.current?.value ?? '',
+    });
+    if (ok) {
+      setFormStatus('done');
+      setName('');
+      setMobile('');
+      setFormEmail('');
+      setType(null);
+      setMessage('');
+    } else {
+      setFormStatus('failed');
+    }
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const value = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (!EMAIL_PATTERN.test(value)) {
       setStatus('error');
       return;
     }
     setStatus('sending');
-    try {
-      const body = new URLSearchParams({
-        email: value,
-        website: honeypotRef.current?.value ?? '',
-      });
-      const res = await fetch(SCRIPT_URL, { method: 'POST', body });
-      const data = await res.json();
-      setStatus(data.result === 'success' ? 'done' : 'error');
-    } catch {
-      setStatus('error');
-    }
+    const ok = await sendToSheet({
+      name: '',
+      mobile: '',
+      email: value,
+      type: 'Quick join',
+      message: '',
+      website: quickHoneypotRef.current?.value ?? '',
+    });
+    setStatus(ok ? 'done' : 'error');
   };
 
   return (
@@ -170,6 +246,138 @@ export const CommunityPage: React.FC = () => {
         </ul>
       </section>
 
+      <section
+        className="community-band community-band-light community-form-band"
+        id="community-form"
+        aria-labelledby="community-form-heading"
+      >
+        <div className="community-split">
+          <h2 id="community-form-heading">Connect with the community</h2>
+          <form className="community-form" onSubmit={handleCommunityFormSubmit} noValidate>
+            <p className="community-form-note">
+              Share who you are and what brings you here. We’ll send a confirmation to your email.
+            </p>
+
+            <label htmlFor="community-name">Name</label>
+            <input
+              id="community-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your name"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !name.trim()}
+            />
+
+            <label htmlFor="community-mobile">Mobile number</label>
+            <input
+              id="community-mobile"
+              name="tel"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+91 98765 43210"
+              value={mobile}
+              onChange={(event) => {
+                setMobile(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !mobileReady}
+            />
+
+            <label htmlFor="community-form-email">Email ID</label>
+            <input
+              id="community-form-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="name@domain.com"
+              value={formEmail}
+              onChange={(event) => {
+                setFormEmail(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !formEmailReady}
+            />
+
+            <fieldset>
+              <legend>Type</legend>
+              <div className="community-types" role="group" aria-label="Participant type">
+                {COMMUNITY_TYPES.map((option) => {
+                  const selected = type === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setType(selected ? null : option);
+                        clearFormStatus();
+                      }}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <label htmlFor="community-message">Message</label>
+            <textarea
+              id="community-message"
+              name="message"
+              rows={4}
+              placeholder="Tell us about your interest or question"
+              value={message}
+              onChange={(event) => {
+                setMessage(event.target.value);
+                clearFormStatus();
+              }}
+              aria-invalid={formStatus === 'error' && !message.trim()}
+            />
+
+            <input
+              ref={formHoneypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', opacity: 0 }}
+            />
+
+            {formStatus === 'error' && (
+              <p className="community-form-error" role="alert">
+                Please enter your name, a valid mobile number, email ID, type, and message.
+              </p>
+            )}
+
+            {formStatus === 'failed' && (
+              <p className="community-form-error" role="alert">
+                Something went wrong. Please try again in a moment.
+              </p>
+            )}
+
+            {formStatus === 'done' && (
+              <p className="community-form-done" role="status">
+                Thank you! We’ve received your message. Please check your inbox for a confirmation.
+              </p>
+            )}
+
+            <button type="submit" className="community-cta" disabled={formStatus === 'sending'}>
+              {formStatus === 'sending' ? 'Sending…' : 'Send message'}
+            </button>
+          </form>
+        </div>
+      </section>
+
       <section className="community-join" aria-labelledby="community-join">
         <h2 id="community-join">Community participation</h2>
         <p>Join the Aaruchudar Community.</p>
@@ -187,8 +395,10 @@ export const CommunityPage: React.FC = () => {
               type="email"
               name="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               inputMode="email"
-              placeholder="Your email"
+              placeholder="your email"
               value={email}
               onChange={(event) => {
                 setEmail(event.target.value);
@@ -198,7 +408,7 @@ export const CommunityPage: React.FC = () => {
               aria-describedby={status === 'error' ? 'community-error' : undefined}
             />
             <input
-              ref={honeypotRef}
+              ref={quickHoneypotRef}
               type="text"
               name="website"
               tabIndex={-1}
@@ -211,7 +421,7 @@ export const CommunityPage: React.FC = () => {
             </button>
             {status === 'error' && (
               <p id="community-error" className="community-error" role="alert">
-                Something went wrong. Please check your email and try again.
+                Please check your email address and try again.
               </p>
             )}
           </form>
