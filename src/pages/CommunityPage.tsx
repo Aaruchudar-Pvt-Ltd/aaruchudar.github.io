@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../styles/community.css';
+
+const SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbwe78x10MmEYHLNm9V556_x8SijvNcr7jwE2mJ8j6WTyevgyg9iJ_2xXIZg_aE-gIM1/exec';
 
 const PEOPLE = [
   'Researchers',
@@ -82,13 +85,14 @@ function WayIcon({ id }: { id: WayId }) {
 export const CommunityPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = 'Our Community — Aaruchudar';
     window.scrollTo(0, 0);
   }, []);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const value = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
@@ -96,7 +100,17 @@ export const CommunityPage: React.FC = () => {
       return;
     }
     setStatus('sending');
-    window.setTimeout(() => setStatus('done'), 500);
+    try {
+      const body = new URLSearchParams({
+        email: value,
+        website: honeypotRef.current?.value ?? '',
+      });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body });
+      const data = await res.json();
+      setStatus(data.result === 'success' ? 'done' : 'error');
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -183,12 +197,21 @@ export const CommunityPage: React.FC = () => {
               aria-invalid={status === 'error'}
               aria-describedby={status === 'error' ? 'community-error' : undefined}
             />
+            <input
+              ref={honeypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', opacity: 0 }}
+            />
             <button type="submit" disabled={status === 'sending'}>
               {status === 'sending' ? 'Joining…' : 'Join the Aaruchudar Community'}
             </button>
             {status === 'error' && (
               <p id="community-error" className="community-error" role="alert">
-                Use an email address, like name@domain.com.
+                Something went wrong. Please check your email and try again.
               </p>
             )}
           </form>
